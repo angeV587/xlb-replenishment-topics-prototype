@@ -315,7 +315,6 @@ function renderApp(host, config, state, onSelect) {
     if (isGroup) {
       const children = childIds.map(id => visibleLeaves.get(id)).filter(Boolean);
       if (children.length === 0) return [];
-      if (topic.id === 'end') children.unshift({ id: 'all-end', name: '全部', icon: '全' });
       return [{ topic, children, directLeaf: null }];
     }
     const leafId = topic.leafId || topic.id;
@@ -352,13 +351,7 @@ function renderApp(host, config, state, onSelect) {
     return Object.hasOwn(productsByLeaf, leafId) ? productsByLeaf[leafId] : productsByLeaf.generic;
   }
 
-  let productRows = [];
-  if (selectedLeaf?.id === 'all-end') {
-    const stackOrder = ['shelf', 'stack'];
-    productRows = stackOrder.filter(id => selectedTopic.children.some(leaf => leaf.id === id)).flatMap(sampleProducts);
-  } else if (selectedLeaf) {
-    productRows = sampleProducts(selectedLeaf.id);
-  }
+  const productRows = selectedLeaf ? sampleProducts(selectedLeaf.id) : [];
   const liveTags = config.tags.filter(tag => tag.enabled !== false);
   const limit = Math.max(0, Number(config.maxTags) || 0);
   const productCards = productRows.length > 0 ? productRows.map(([name, pack, code, size, price, unit, color, labels], index) => {
