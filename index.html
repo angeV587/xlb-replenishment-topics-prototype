@@ -282,11 +282,15 @@ button:focus-visible,input:focus-visible{outline:2px solid #1677ff;outline-offse
 .note{font-size:12px;color:var(--muted);font-weight:400}
 .topic-row,.label-row,.related-row{display:flex;align-items:center;min-height:36px;gap:8px;border-radius:4px}
 .topic-row:hover,.related-row:hover,.label-row:hover{background:#f5f8fe}
-.topic-row.is-dragging,.related-row.is-dragging,.label-row.is-dragging{box-shadow:inset 0 2px #1677ff}
+[data-row-sort].is-sort-source{opacity:.5}
+[data-row-sort].is-sort-before{box-shadow:inset 0 2px var(--pc-action);background:#f5f8fe}
+[data-row-sort].is-sort-after{box-shadow:inset 0 -2px var(--pc-action);background:#f5f8fe}
 .icon-btn,.topic-name{background:none;border:0;border-radius:4px;padding:3px 2px}
 .icon-btn{color:#657386;width:22px;min-width:22px}
 .icon-btn:disabled{opacity:.38}
 .drag-handle{cursor:grab;color:#1f2329;display:grid;place-items:center;height:24px;line-height:1}
+button.drag-handle{touch-action:none;user-select:none;-webkit-touch-callout:none}
+#pc-panel.is-sorting,#pc-panel.is-sorting .drag-handle{cursor:grabbing;user-select:none}
 .drag-handle .pc-symbol{width:12px;height:14px;stroke:none;fill:currentColor}
 .topic-name{display:inline-flex;align-items:center;gap:3px;text-align:left;font-weight:500;min-width:0}
 .topic-name:enabled,.text-btn{color:var(--pc-link)}
@@ -337,6 +341,7 @@ button:focus-visible,input:focus-visible{outline:2px solid #1677ff;outline-offse
 .legacy-table th,.legacy-table td{border:1px solid var(--line);padding:6px 8px}
 .legacy-table th{background:#f6f7f9;font-weight:600}
 .legacy-table .empty{padding:16px;text-align:center;color:var(--muted)}
+.child-field{border-top:1px solid var(--line);padding-top:14px}
 .editor-end{margin-top:13px}
 .editor-error{min-height:20px;color:#cf3434;margin:4px 0 0;font-size:12px}
 dialog{border:1px solid var(--line);border-radius:7px;padding:0;box-shadow:0 15px 50px #142b4450;width:min(480px,calc(100vw - 28px))}
@@ -457,30 +462,31 @@ function renderApp(host, config, state, onSelect, variant = 'app') {
       ['原味玉米片 160g', 'DEMO-081', '160g × 15袋', '29.00', '袋', 'butter', ['特价']],
       ['莓果燕麦棒 128g', 'DEMO-082', '128g × 12盒', '39.00', '盒', 'rose', ['特价', '拆零']]
     ],
-    generic: [
+    baking: [
       ['蜂蜜杏仁 120g', 'DEMO-091', '120g × 10袋', '52.00', '袋', 'butter', ['新品']],
       ['芝麻米香酥 150g', 'DEMO-092', '150g × 12盒', '38.00', '盒', 'green', ['拆零']]
+    ],
+    brand: [
+      ['原味乳酪饼干 150g', 'DEMO-101', '150g × 12盒', '48.00', '盒', 'butter', ['新品']],
+      ['焦糖椒盐脆饼 168g', 'DEMO-102', '168g × 14袋', '46.00', '袋', 'cocoa', ['拆零']]
     ]
   };
 
   const visibleLeaves = new Map(config.leaves.filter(leaf => leaf.enabled !== false).map(leaf => [leaf.id, leaf]));
-  const allLeafIds = new Set(config.leaves.map(leaf => leaf.id));
+  function sampleProducts(leafId) {
+    return Object.hasOwn(productsByLeaf, leafId) ? productsByLeaf[leafId] : [];
+  }
+
   const visibleTopics = config.topics.flatMap(topic => {
     if (topic.enabled === false) return [];
-    const childIds = topic.children || [];
-    const isGroup = childIds.length > 0 || topic.kind === 'group' || topic.type === 'group' || topic.group === true;
-    if (isGroup) {
-      const children = childIds.map(id => visibleLeaves.get(id)).filter(Boolean);
-      if (children.length === 0) return [];
-      return [{ topic, children, directLeaf: null }];
-    }
-    const leafId = topic.leafId || topic.id;
-    if (allLeafIds.has(leafId) && !visibleLeaves.has(leafId)) return [];
-    return [{ topic, children: [], directLeaf: visibleLeaves.get(leafId) || { ...topic, id: leafId } }];
+    const children = (topic.children || []).map(id => visibleLeaves.get(id)).filter(leaf=>leaf && sampleProducts(leaf.id).length);
+    const ownLeaf = visibleLeaves.get(topic.leafId);
+    const directLeaf = ownLeaf && sampleProducts(ownLeaf.id).length ? ownLeaf : null;
+    return children.length || directLeaf ? [{topic,children,directLeaf}] : [];
   });
   const selectedTopic = visibleTopics.find(entry => entry.topic.id === state.topicId) || visibleTopics[0];
   const selectedLeaf = selectedTopic && (
-    selectedTopic.children.find(leaf => leaf.id === state.leafId) || selectedTopic.children[0] || selectedTopic.directLeaf
+    selectedTopic.children.find(leaf => leaf.id === state.leafId) || selectedTopic.directLeaf || selectedTopic.children[0]
   );
   state.topicId = selectedTopic?.topic.id ?? null;
   state.leafId = selectedLeaf?.id ?? null;
@@ -499,10 +505,6 @@ function renderApp(host, config, state, onSelect, variant = 'app') {
       ${childRows}
     </div>`;
   }).join('');
-
-  function sampleProducts(leafId) {
-    return Object.hasOwn(productsByLeaf, leafId) ? productsByLeaf[leafId] : productsByLeaf.generic;
-  }
 
   const productRows = selectedLeaf ? sampleProducts(selectedLeaf.id) : [];
   const liveTags = config.tags.filter(tag => tag.enabled !== false);
@@ -575,7 +577,7 @@ function renderApp(host, config, state, onSelect, variant = 'app') {
     if (!button) return;
     const entry = visibleTopics[Number(button.dataset.appTopic)];
     const child = button.dataset.appLeaf === undefined
-      ? entry.children[0] || entry.directLeaf
+      ? entry.directLeaf || entry.children[0]
       : entry.children[Number(button.dataset.appLeaf)];
     state.topicId = entry.topic.id;
     state.leafId = child.id;
@@ -615,17 +617,28 @@ document.querySelectorAll("[data-pc-icon]").forEach(node=>{
 const icons = [["礼盒","🎁"],["庆典","🎉"],["购物","🛒"],["展示","🏷️"],["热卖","🔥"],["新品","✨"],["零食","🍪"],["推荐","⭐"]];
 const makeLeaf = (id,name,icon,home="") => ({id,name,icon,home,enabled:true});
 const makeRoot = leaf => ({id:leaf.id,name:leaf.name,icon:leaf.icon,enabled:leaf.enabled,leafId:leaf.id,children:[]});
+const builtInTopics = new Set(["required","shelf","stack","new","new7","new15","new30","sale","end"]);
+const demoActivities = {
+  baking:[["2026-12-05 至 2026-12-20","DHTJ00000000000001"]],
+  brand:[["2026-12-01 至 2026-12-31","DHTJ00000000000002"],["2026-12-12 至 2026-12-30","DHTJ00000000000003"]],
+  gift:[["2026-12-05 至 2026-12-25","DHTJ00000000000004"]],
+  event:[["2026-12-08 至 2026-12-28","DHTJ00000000000005"]]
+};
 const leaves = [
   makeLeaf("required","必卖商品","🔥"),makeLeaf("shelf","端架商品","🏷️","end"),makeLeaf("stack","地堆商品","🧺","end"),
   makeLeaf("gift","礼袋商品","🎁"),makeLeaf("event","活动商品","🎉"),
   makeLeaf("new7","7天新品","✨","new"),makeLeaf("new15","15天新品","✨","new"),makeLeaf("new30","30天新品","✨","new"),
   makeLeaf("sale","特价商品","🏷️")
 ];
+const legacyTopics = [
+  makeLeaf("baking","烘焙节","🍪"),makeLeaf("brand","自有品牌","⭐")
+];
+leaves.push(...legacyTopics);
 const initialConfig = {
   leaves,
   topics: [makeRoot(leaves[0]), {id:"end",name:"端堆商品",icon:"🏷️",enabled:true,fixed:true,group:true,children:["shelf","stack"]},
     makeRoot(leaves[3]),makeRoot(leaves[4]),
-    {id:"new",name:"新品上市",icon:"✨",enabled:true,fixed:true,group:true,children:["new7","new15","new30"]},makeRoot(leaves[8])],
+    {id:"new",name:"新品上市",icon:"✨",enabled:true,fixed:true,group:true,children:["new7","new15","new30"]},makeRoot(leaves[8]),...legacyTopics.map(makeRoot)],
   tags: ["新品","必卖","拆零","特价","满赠"].map(name=>({name,enabled:true})),
   maxTags:9
 };
@@ -636,6 +649,20 @@ try {
   const stored = localStorage.getItem(storageKey);
   if (stored) published = JSON.parse(stored);
 } catch {}
+for (const root of published.topics) {
+  if (!root.leafId && !root.fixed) {
+    const leaf=makeLeaf(root.id,root.name,root.icon);
+    leaf.enabled=root.enabled;
+    published.leaves.push(leaf);
+    root.leafId=leaf.id;
+  }
+}
+for (const existing of legacyTopics) {
+  if (!published.leaves.some(leaf=>leaf.id===existing.id)) {
+    published.leaves.push(copy(existing));
+    published.topics.push(makeRoot(existing));
+  }
+}
 let draft = copy(published);
 let editor = null;
 let editMode = false;
@@ -666,7 +693,7 @@ function tell(message) {
 
 function handle(type,id,name) {
   const grip=pcIcon("grip");
-  return editMode ? `<button type="button" class="icon-btn drag-handle" aria-label="移动 ${attr(name)}" aria-keyshortcuts="ArrowUp ArrowDown" title="按住拖动排序" draggable="true" data-sort="${type}" data-id="${attr(id)}">${grip}</button>` : `<span class="icon-btn drag-handle" aria-hidden="true" style="cursor:default;opacity:.65">${grip}</span>`;
+  return editMode ? `<button type="button" class="icon-btn drag-handle" aria-label="移动 ${attr(name)}" aria-keyshortcuts="ArrowUp ArrowDown" title="按住拖动排序" data-sort="${type}" data-id="${attr(id)}">${grip}</button>` : `<span class="icon-btn drag-handle" aria-hidden="true" style="cursor:default;opacity:.65">${grip}</span>`;
 }
 function toggle(type,id,name,enabled) {
   const subject = { tags: "标签", topics: "专题", children: "三级分类" }[type];
@@ -674,12 +701,10 @@ function toggle(type,id,name,enabled) {
 }
 function renderList() {
   const topics = draft.topics.map(topic=>{
-    const group = !topic.leafId;
-    const canEdit = (group && topic.id!=="new") || topic.id.startsWith("local-");
     return `<div class="topic-row" data-row-sort="topics" data-row-id="${attr(topic.id)}">
       ${handle("topics",topic.id,topic.name)}
-      <button type="button" class="topic-name" data-open="${attr(topic.id)}"${editMode && canEdit?"":" disabled"}>${escapeHtml(topic.name)}</button>
-      ${group ? `<span class="topic-note">${topic.children.length} 个三级分类</span>` : '<span class="row-spacer"></span>'}
+      <button type="button" class="topic-name" data-open="${attr(topic.id)}"${editMode?"":" disabled"}>${escapeHtml(topic.name)}</button>
+      ${topic.children.length ? `<span class="topic-note">${topic.children.length} 个三级分类</span>` : '<span class="row-spacer"></span>'}
       ${toggle("topics",topic.id,topic.name,topic.enabled)}
     </div>`;
   }).join("");
@@ -696,16 +721,18 @@ function renderList() {
   </div>`;
 }
 function renderEditor() {
-  const group = editor.type === "group";
-  const title = (editor.isNew ? "新增" : "编辑")+(group?"专题分组":"专题");
+  const title = editor.isNew ? "新增专题" : "编辑专题";
+  const showChildren = !editor.parent && editor.id!=="new";
+  const activities = (demoActivities[editor.leafId] || []).map(([time,no])=>
+    `<tr><td>${escapeHtml(time)}</td><td>专题活动</td><td>${escapeHtml(no)}</td></tr>`).join("");
   const children = editor.children.map(id=>{
     const leaf=getLeaf(id);
     if (!leaf) return "";
     return `<div class="related-row" data-row-sort="children" data-row-id="${attr(id)}" data-child-id="${attr(id)}">
       ${handle("children",id,leaf.name)}
-      <span class="leaf-icon">${topicBadge(leaf.icon,leaf.name,"pc-topic-badge")}</span><span>${escapeHtml(leaf.name)}</span><span class="row-spacer"></span>
+      <span class="leaf-icon">${topicBadge(leaf.icon,leaf.name,"pc-topic-badge")}</span><button type="button" class="topic-name" data-open-leaf="${attr(id)}">${escapeHtml(leaf.name)}</button><span class="row-spacer"></span>
       ${toggle("children",id,leaf.name,editor.childEnabled[id] ?? leaf.enabled)}
-      ${editor.fixed?"":`<button type="button" class="text-btn" data-remove-child="${attr(id)}" aria-label="移出 ${attr(leaf.name)}">移出</button>`}
+      ${editor.id==="end"?"":`<button type="button" class="text-btn" data-remove-child="${attr(id)}" aria-label="移出 ${attr(leaf.name)}">移出</button>`}
     </div>`;
   }).join("");
   const editorFields = `<div class="field"><label for="group-name"><span class="required">*</span>专题名称</label><input id="group-name" maxlength="4" required value="${attr(editor.name)}" placeholder="请输入，最多4字"${editor.fixed?" disabled":""}></div>
@@ -715,12 +742,11 @@ function renderEditor() {
     </div></div>`;
   return `<div class="panel-title editor-title">${title}</div><div class="panel-body" id="topic-editor">
     ${editorFields}
-    ${group?`<section class="field"><div class="field-head"><h2 class="panel-section-title">三级分类</h2>${action("关联三级分类","associate")}</div>
-      <p class="note section-help">选入后从原位置移到本分组，拖动调整展示顺序。</p>
+    ${editor.fixed?"":`<section class="field"><h2 class="panel-section-title">关联活动</h2><table class="legacy-table"><thead><tr><th>档期时间</th><th>档期类型</th><th>单号</th></tr></thead><tbody>${activities||'<tr><td class="empty" colspan="3">暂无关联活动</td></tr>'}</tbody></table></section>`}
+    ${showChildren?`<section class="field child-field"><div class="field-head"><h2 class="panel-section-title">三级分类 <small class="note">选填</small></h2>${action("关联三级分类","associate")}</div>
       <div class="related-list" id="related-list">${children||'<div class="empty">暂无三级分类</div>'}</div>
-    </section>`:`<section class="field"><h2 class="panel-section-title">关联活动</h2><table class="legacy-table"><thead><tr><th>档期时间</th><th>档期类型</th><th>单号</th></tr></thead><tbody><tr><td class="empty" colspan="3">暂无关联活动</td></tr></tbody></table></section>`}
+    </section>`:""}
     <p class="editor-error" role="alert">${escapeHtml(editor.error||"")}</p>
-    ${group && !editor.isNew && !editor.fixed?`<div class="editor-end">${action("解散分组","dissolve","danger")}</div>`:""}
   </div>`;
 }
 
@@ -731,7 +757,7 @@ function refresh({resetScroll=false}={}) {
     panel.innerHTML=renderEditor();
   } else {
     toolbar.innerHTML=editMode
-      ? `<span class="draft-state">${isDirty() ? "有未发布修改" : ""}</span>${action("新增","new-topic")}${action("新增分组","new-group")}${action("取消","cancel")}${action("立即发布","publish")}`
+      ? `<span class="draft-state">${isDirty() ? "有未发布修改" : ""}</span>${action("新增","new-topic")}${action("取消","cancel")}${action("立即发布","publish")}`
       : action("编辑","edit");
     panel.innerHTML=renderList();
   }
@@ -752,10 +778,17 @@ function refreshApp() {
   }
 }
 
-function enterEditor(id,type) {
+function enterEditor(id) {
   const topic = getRoot(id);
-  editor = topic ? {...copy(topic),type:topic.leafId?"topic":"group",isNew:false} : {type,isNew:true,name:"",icon:"",children:[],enabled:true};
-  editor.childEnabled = {};
+  editor = topic ? {...copy(topic),fixed:builtInTopics.has(id),isNew:false} : {isNew:true,name:"",icon:"",children:[]};
+  editor.childEnabled={};
+  refresh({resetScroll:true});
+}
+
+function enterLeafEditor(id) {
+  const leaf=getLeaf(id);
+  if (!leaf || !editor) return;
+  editor={...copy(leaf),leafId:leaf.id,isNew:false,fixed:builtInTopics.has(id),children:[],childEnabled:{},parent:editor};
   refresh({resetScroll:true});
 }
 
@@ -776,60 +809,41 @@ function releaseLeaf(id) {
 
 function saveEditor() {
   const name=editor.name.trim();
-  const group=editor.type==="group";
   let error="";
   if (!name) error="请输入专题名称";
   else if (!editor.icon) error="请选择左侧图标";
   else if (draft.topics.some(topic=>topic.id!==editor.id && topic.name===name) || draft.leaves.some(leaf=>leaf.id!==editor.leafId && leaf.name===name)) error="已存在同名专题，请修改名称";
-  else if (group && editor.isNew && editor.children.length===0) error="请至少关联一个三级分类";
   if (error) {
     editor.error=error;
     panel.querySelector(".editor-error").textContent=error;
     return;
   }
-  if (group) {
-    let root=getRoot(editor.id);
-    if (!root) {
-      root={id:"group-"+Date.now(),name,icon:editor.icon,enabled:true,group:true,children:[]};
-      draft.topics.push(root);
-    }
+  let root=getRoot(editor.id);
+  let leaf=getLeaf(editor.leafId);
+  if (editor.isNew) {
+    leaf=makeLeaf("local-"+Date.now(),name,editor.icon);
+    root=makeRoot(leaf);
+    draft.leaves.push(leaf);
+    draft.topics.push(root);
+  }
+  if (leaf) Object.assign(leaf,{name,icon:editor.icon});
+  if (root) Object.assign(root,{name,icon:editor.icon});
+  if (root && !editor.parent && editor.id!=="new") {
     const released=root.children.filter(id=>!editor.children.includes(id));
     root.children=[];
     for (const id of editor.children) {
       detachLeaf(id);
       if (Object.hasOwn(editor.childEnabled,id)) getLeaf(id).enabled=editor.childEnabled[id];
     }
-    Object.assign(root,{name,icon:editor.icon,children:[...editor.children]});
+    root.children=[...editor.children];
     for (const id of released) {
       const belongsHere=getLeaf(id).home===root.id;
       if (!belongsHere) releaseLeaf(id);
     }
-  } else {
-    const existing=getRoot(editor.id);
-    if (existing) {
-      const leaf=getLeaf(existing.leafId);
-      Object.assign(leaf,{name,icon:editor.icon});
-      Object.assign(existing,{name,icon:editor.icon});
-    } else {
-      const leaf=makeLeaf("local-"+Date.now(),name,editor.icon);
-      draft.leaves.push(leaf);
-      draft.topics.push(makeRoot(leaf));
-    }
   }
-  editor=null;
+  editor=editor.parent||null;
   tell("已保存，发布后在 APP 生效");
   refresh({resetScroll:true});
-}
-
-function confirmDissolve() {
-  const current=getRoot(editor.id);
-  if (!current) return;
-  draft.topics=draft.topics.filter(topic=>topic.id!==current.id);
-  current.children.forEach(releaseLeaf);
-  editor=null;
-  dialog.close();
-  refresh({resetScroll:true});
-  tell("已解散分组，待发布");
 }
 
 function renderPublication() {
@@ -871,12 +885,14 @@ function showAssociations() {
 
 function renderChoices(query="") {
   const normalized=query.trim().toLowerCase();
-  const available=draft.leaves.filter(leaf=>leaf.home!=="new" && (!editor.fixed || leaf.home===editor.id));
+  const available=draft.leaves.filter(leaf=>
+    leaf.id!==editor.leafId && leaf.home!=="new" && !getRoot(leaf.id)?.children.length
+    && (editor.id!=="end" || leaf.home==="end"));
   const list=available.map(leaf=>{
     const location=draft.topics.find(topic=>topic.leafId===leaf.id || topic.children.includes(leaf.id));
     const where=location?.leafId ? "二级分类" : location?.name || "未关联";
     return `<label class="choice" ${leaf.name.toLowerCase().includes(normalized)?"":'hidden'}>`
-      + `<input type="checkbox" aria-label="${attr(leaf.name)}" value="${attr(leaf.id)}"${selectedChoices.includes(leaf.id)?" checked":""}${editor.fixed && editor.children.includes(leaf.id)?" disabled":""}>`
+      + `<input type="checkbox" aria-label="${attr(leaf.name)}" value="${attr(leaf.id)}"${selectedChoices.includes(leaf.id)?" checked":""}${editor.id==="end" && editor.children.includes(leaf.id)?" disabled":""}>`
     + `${topicBadge(leaf.icon,leaf.name,"pc-topic-badge")}<span>${escapeHtml(leaf.name)}</span><small>${escapeHtml(where)}</small></label>`;
   }).join("");
   dialog.querySelector("#choice-list").innerHTML=list || '<p class="note">暂无可选专题</p>';
@@ -904,9 +920,10 @@ function move(type,id,to,restoreFocus=false) {
 document.addEventListener("click",event=>{
   const button=event.target.closest("button");
   if (!button) return;
-  const {action:command,open,id,toggle:toggleType,dialog:dialogCommand,removeChild}=button.dataset;
+  const {action:command,open,openLeaf,id,toggle:toggleType,dialog:dialogCommand,removeChild}=button.dataset;
   if (button.id==="mode-pc" || button.id==="mode-app") setMode(button.id.slice(5));
   if (open) enterEditor(open);
+  if (openLeaf) enterLeafEditor(openLeaf);
   if (toggleType==="children") {
     editor.childEnabled[id]=!(editor.childEnabled[id] ?? getLeaf(id).enabled);
     refresh();
@@ -922,9 +939,9 @@ document.addEventListener("click",event=>{
     editor.error="";
     refresh();
   }
-  if (command==="new-topic" || command==="new-group") enterEditor(null,command.slice(4));
+  if (command==="new-topic") enterEditor(null);
   if (command==="edit") {editMode=true;refresh()}
-  if (command==="back") {editor=null;refresh({resetScroll:true})}
+  if (command==="back") {editor=editor.parent||null;refresh({resetScroll:true})}
   if (command==="cancel") {draft=copy(published);editor=null;editMode=false;refresh({resetScroll:true})}
   if (command==="publish") renderPublication();
   if (command==="save") saveEditor();
@@ -935,7 +952,6 @@ document.addEventListener("click",event=>{
     editor.error="";
     refresh();
   }
-  if (command==="dissolve") openDialog("解散分组",`<p>解散「${escapeHtml(editor.name)}」后，三级分类回到原有系统分组或恢复为二级分类，发布后生效。</p>`,dialogAction("取消","close")+dialogAction("确认解散","dissolve",true));
   if (button.dataset.icon) {
     editor.icon=button.dataset.icon;
     editor.error="";
@@ -952,7 +968,6 @@ document.addEventListener("click",event=>{
     dialog.close();
     refresh();
   }
-  if (dialogCommand==="dissolve") confirmDissolve();
 });
 document.addEventListener("input",event=>{
   const input=event.target;
@@ -976,41 +991,109 @@ dialog.addEventListener("change",event=>{
   else selectedChoices=selectedChoices.filter(id=>id!==input.value);
 });
 panel.addEventListener("keydown",event=>{
-  const handle=event.target.closest(".drag-handle");
+  const handle=event.target.closest("button.drag-handle");
   const direction={ArrowUp:-1,ArrowDown:1}[event.key];
   if (!handle || !direction) return;
   event.preventDefault();
+  if (dragging) return;
   const {sort:type,id}=handle.dataset;
   move(type,id,findIndex(itemsFor(type),type,id)+direction,true);
 });
-panel.addEventListener("dragstart",event=>{
-  const handle=event.target.closest(".drag-handle");
-  if (!handle) return;
-  dragging={type:handle.dataset.sort,id:handle.dataset.id};
-  event.dataTransfer.setData("text/plain",dragging.id);
-  event.dataTransfer.effectAllowed="move";
+
+function updateSortTarget(x,y) {
+  const {source,target}=dragging;
+  const row=document.elementFromPoint(x,y)?.closest("[data-row-sort]");
+  const sameList=row && row!==source && row.parentElement===source.parentElement && row.dataset.rowSort===dragging.type;
+  const next=sameList?row:null;
+  if (next===target) return next;
+  target?.classList.remove("is-sort-before","is-sort-after");
+  dragging.target=next;
+  if (next) {
+    const following=source.compareDocumentPosition(next)&Node.DOCUMENT_POSITION_FOLLOWING;
+    next.classList.add(following?"is-sort-after":"is-sort-before");
+  }
+  return next;
+}
+
+function scrollWhileSorting() {
+  if (!dragging?.active) return;
+  if (!dragging.source.isConnected) {
+    stopSorting();
+    return;
+  }
+  const {x,y}=dragging;
+  const bounds=panel.getBoundingClientRect();
+  const top=Math.max(0,bounds.top);
+  const bottom=Math.min(window.innerHeight,bounds.bottom);
+  const left=Math.max(0,bounds.left);
+  const right=Math.min(window.innerWidth,bounds.right);
+  const maxScroll=panel.scrollHeight-panel.clientHeight;
+  if (maxScroll>0 && x>=left && x<right && y>=top && y<bottom) {
+    const titleBottom=panel.querySelector(".panel-title")?.getBoundingClientRect().bottom ?? top;
+    const listTop=Math.max(top,titleBottom);
+    const edge=Math.min(36,(bottom-listTop)/3);
+    if (edge>0) {
+      const upward=Math.max(0,Math.min(1,(listTop+edge-y)/edge));
+      const downward=Math.max(0,(y-bottom+edge)/edge);
+      const step=Math.round(10*(downward-upward));
+      if (step) panel.scrollTop=Math.min(maxScroll,Math.max(0,panel.scrollTop+step));
+    }
+  }
+  updateSortTarget(x,y);
+  dragging.frame=requestAnimationFrame(scrollWhileSorting);
+}
+
+function stopSorting() {
+  if (!dragging) return;
+  const {handle,pointerId,source,target,frame}=dragging;
+  dragging=null;
+  if (frame!==null) cancelAnimationFrame(frame);
+  source.classList.remove("is-sort-source");
+  target?.classList.remove("is-sort-before","is-sort-after");
+  panel.classList.remove("is-sorting");
+  if (handle.hasPointerCapture(pointerId)) handle.releasePointerCapture(pointerId);
+}
+
+panel.addEventListener("pointerdown",event=>{
+  const handle=event.target.closest("button.drag-handle");
+  if (!handle || !editMode || dragging || !event.isPrimary || event.button!==0) return;
+  const source=handle.closest("[data-row-sort]");
+  const {sort:type,id}=handle.dataset;
+  dragging={handle,source,type,id,pointerId:event.pointerId,x:event.clientX,y:event.clientY,active:false,target:null,frame:null};
+  handle.setPointerCapture(event.pointerId);
 });
-panel.addEventListener("dragover",event=>{
-  const row=event.target.closest("[data-row-sort]");
-  if (!row || row.dataset.rowSort!==dragging?.type) return;
-  event.preventDefault();
-  event.dataTransfer.dropEffect="move";
-  panel.querySelector(".is-dragging")?.classList.remove("is-dragging");
-  row.classList.add("is-dragging");
+panel.addEventListener("pointermove",event=>{
+  if (dragging?.pointerId!==event.pointerId) return;
+  if (!dragging.active) {
+    if (Math.hypot(event.clientX-dragging.x,event.clientY-dragging.y)<4) return;
+    dragging.active=true;
+    dragging.source.classList.add("is-sort-source");
+    panel.classList.add("is-sorting");
+    dragging.frame=requestAnimationFrame(scrollWhileSorting);
+  }
+  dragging.x=event.clientX;
+  dragging.y=event.clientY;
+  updateSortTarget(event.clientX,event.clientY);
 });
-panel.addEventListener("drop",event=>{
-  const row=event.target.closest("[data-row-sort]");
-  if (!row || row.dataset.rowSort!==dragging?.type) return;
-  event.preventDefault();
+panel.addEventListener("pointerup",event=>{
+  if (dragging?.pointerId!==event.pointerId) return;
   const {type,id}=dragging;
-  dragging=null;
-  move(type,id,findIndex(itemsFor(type),type,row.dataset.rowId));
-  panel.querySelector(".is-dragging")?.classList.remove("is-dragging");
+  const target=dragging.active?updateSortTarget(event.clientX,event.clientY):null;
+  stopSorting();
+  if (target) move(type,id,findIndex(itemsFor(type),type,target.dataset.rowId));
 });
-panel.addEventListener("dragend",()=>{
-  dragging=null;
-  panel.querySelector(".is-dragging")?.classList.remove("is-dragging");
+for (const eventType of ["pointercancel","lostpointercapture"]) {
+  document.addEventListener(eventType,event=>{
+    if (dragging?.pointerId===event.pointerId) stopSorting();
+  });
+}
+document.addEventListener("keydown",event=>{
+  if (dragging && event.key==="Escape") {
+    event.preventDefault();
+    stopSorting();
+  }
 });
+window.addEventListener("blur",stopSorting);
 refresh();
 </script>
 </body>
