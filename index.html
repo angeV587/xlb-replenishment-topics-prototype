@@ -193,7 +193,7 @@ button:focus-visible,input:focus-visible{outline:2px solid #1677ff;outline-offse
 .topic-name:disabled{opacity:1}
 .topic-note{flex:1;color:#6b7688;font-size:12px;white-space:nowrap}
 .row-spacer{flex:1}
-.drag-arrows{display:flex;gap:0}
+.topic-row,.label-row{padding-right:clamp(16px,4vw,56px)}
 .switch{border:0;border-radius:18px;background:#c8cdd5;position:relative;width:37px;height:20px;min-width:37px}
 .switch::after{content:"";width:16px;height:16px;border-radius:50%;background:white;position:absolute;left:2px;top:2px;box-shadow:0 1px 3px #0002;transition:transform .15s}
 .switch[aria-checked=true]{background:var(--blue)}
@@ -484,33 +484,27 @@ function tell(message) {
   toastTimer=setTimeout(()=>{toast.hidden=true},2300);
 }
 
-function reorderControls(type,id,name,index,length) {
-  if (!editMode) return "";
-  const data = `data-sort="${type}" data-id="${attr(id)}"`;
-  return `<span class="drag-arrows">${iconButton("↑","上移 "+name,data+' data-dir="-1"',index===0)}${iconButton("↓","下移 "+name,data+' data-dir="1"',index===length-1)}</span>`;
-}
-function handle(type,id) {
-  return editMode ? `<span class="icon-btn drag-handle" title="拖动排序" draggable="true" data-sort="${type}" data-id="${attr(id)}">⠿</span>` : "";
+function handle(type,id,name) {
+  return editMode ? `<button type="button" class="icon-btn drag-handle" aria-label="移动 ${attr(name)}" aria-keyshortcuts="ArrowUp ArrowDown" title="按住拖动排序" draggable="true" data-sort="${type}" data-id="${attr(id)}">⠿</button>` : "";
 }
 function toggle(type,id,name,enabled) {
   const subject = { tags: "标签", topics: "专题", children: "三级分类" }[type];
   return `<button type="button" class="switch" role="switch" aria-label="${attr(name)}${subject}" aria-checked="${enabled}" data-toggle="${type}" data-id="${attr(id)}"${editMode?"":" disabled"}></button>`;
 }
 function renderList() {
-  const topics = draft.topics.map((topic,index)=>{
+  const topics = draft.topics.map(topic=>{
     const group = !topic.leafId;
     const canEdit = (group && topic.id!=="new") || topic.id.startsWith("local-");
     return `<div class="topic-row" data-row-sort="topics" data-row-id="${attr(topic.id)}">
-      ${handle("topics",topic.id)}
+      ${handle("topics",topic.id,topic.name)}
       <button type="button" class="topic-name" data-open="${attr(topic.id)}"${editMode && canEdit?"":" disabled"}>${escapeHtml(topic.name)}</button>
       ${group ? `<span class="topic-note">${topic.children.length} 个三级分类</span>` : '<span class="row-spacer"></span>'}
-      ${reorderControls("topics",topic.id,topic.name,index,draft.topics.length)}
       ${toggle("topics",topic.id,topic.name,topic.enabled)}
     </div>`;
   }).join("");
-  const tags = draft.tags.map((tag,index)=>`<div class="label-row" data-row-sort="tags" data-row-id="${attr(tag.name)}">
-    ${handle("tags",tag.name)}<span>${escapeHtml(tag.name)}</span><span class="row-spacer"></span>
-    ${reorderControls("tags",tag.name,tag.name,index,draft.tags.length)}${toggle("tags",tag.name,tag.name,tag.enabled)}
+  const tags = draft.tags.map(tag=>`<div class="label-row" data-row-sort="tags" data-row-id="${attr(tag.name)}">
+    ${handle("tags",tag.name,tag.name)}<span>${escapeHtml(tag.name)}</span><span class="row-spacer"></span>
+    ${toggle("tags",tag.name,tag.name,tag.enabled)}
   </div>`).join("");
   return `<div class="panel-title">分类页</div><div class="panel-body">
     <section id="topic-list" aria-labelledby="topic-heading"><h2 id="topic-heading" class="panel-section-title with-note">专题模块</h2>${topics}</section>
@@ -523,13 +517,12 @@ function renderList() {
 function renderEditor() {
   const group = editor.type === "group";
   const title = (editor.isNew ? "新增" : "编辑")+(group?"专题分组":"专题");
-  const children = editor.children.map((id,index)=>{
+  const children = editor.children.map(id=>{
     const leaf=getLeaf(id);
     if (!leaf) return "";
     return `<div class="related-row" data-row-sort="children" data-row-id="${attr(id)}" data-child-id="${attr(id)}">
-      ${handle("children",id)}
+      ${handle("children",id,leaf.name)}
       <span class="leaf-icon">${escapeHtml(leaf.icon)}</span><span>${escapeHtml(leaf.name)}</span><span class="row-spacer"></span>
-      ${reorderControls("children",id,leaf.name,index,editor.children.length)}
       ${toggle("children",id,leaf.name,editor.childEnabled[id] ?? leaf.enabled)}
       ${editor.fixed?"":`<button type="button" class="text-btn" data-remove-child="${attr(id)}" aria-label="移出 ${attr(leaf.name)}">移出</button>`}
     </div>`;
@@ -706,26 +699,24 @@ function itemsFor(type) {
 function findIndex(items,type,id) {
   return items.findIndex(item=>type==="children" ? item===id : item[key(type)]===id);
 }
-function move(type,id,to,focusDirection) {
+function move(type,id,to,restoreFocus=false) {
   const items=itemsFor(type);
   const from=findIndex(items,type,id);
   if (from<0 || to<0 || to>=items.length || to===from) return;
   items.splice(to,0,items.splice(from,1)[0]);
   refresh();
-  if (focusDirection) {
-    const buttons = [...panel.querySelectorAll("button[data-sort][data-dir]:enabled")]
-      .filter(button=>button.dataset.sort===type && button.dataset.id===id);
-    (buttons.find(button=>button.dataset.dir===focusDirection) || buttons[0])?.focus();
+  if (restoreFocus) {
+    [...panel.querySelectorAll(".drag-handle")]
+      .find(button=>button.dataset.sort===type && button.dataset.id===id)?.focus();
   }
 }
 
 document.addEventListener("click",event=>{
   const button=event.target.closest("button");
   if (!button) return;
-  const {action:command,open,id,sort,dir,toggle:toggleType,dialog:dialogCommand,removeChild}=button.dataset;
+  const {action:command,open,id,toggle:toggleType,dialog:dialogCommand,removeChild}=button.dataset;
   if (button.id==="mode-pc" || button.id==="mode-app") setMode(button.id.slice(5));
   if (open) enterEditor(open);
-  if (sort && dir) move(sort,id,findIndex(itemsFor(sort),sort,id)+Number(dir),event.detail===0 ? dir : undefined);
   if (toggleType==="children") {
     editor.childEnabled[id]=!(editor.childEnabled[id] ?? getLeaf(id).enabled);
     refresh();
@@ -788,6 +779,14 @@ dialog.addEventListener("change",event=>{
   if (input.type!=="checkbox") return;
   if (input.checked) selectedChoices.push(input.value);
   else selectedChoices=selectedChoices.filter(id=>id!==input.value);
+});
+panel.addEventListener("keydown",event=>{
+  const handle=event.target.closest(".drag-handle");
+  const direction={ArrowUp:-1,ArrowDown:1}[event.key];
+  if (!handle || !direction) return;
+  event.preventDefault();
+  const {sort:type,id}=handle.dataset;
+  move(type,id,findIndex(itemsFor(type),type,id)+direction,true);
 });
 panel.addEventListener("dragstart",event=>{
   const handle=event.target.closest(".drag-handle");
