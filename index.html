@@ -6,133 +6,209 @@
 <title>补货装修 · 专题配置原型</title>
 <style>
 .app-phone {
-  --app-blue: #0085f8;
-  --app-ink: #161b24;
-  --app-muted: #677282;
-  --app-line: #ebedf0;
-  --app-gray: #f3f4f6;
+  --app-blue: #0080ff;
+  --app-blue-bright: #e5f2ff;
+  --app-ink: #111425;
+  --app-subtle: #434955;
+  --app-muted: #6e7b8c;
+  --app-disabled: #bcc0c7;
+  --app-line: #e5e6eb;
+  --app-page: #f4f5f7;
+  --app-module: #f8f9fa;
+  --app-frame: #fff;
+  --app-red: #ff3b52;
+  --app-warning: #ff5c00;
+  --app-success: #00a870;
+  --app-space-2: 2px;
+  --app-space-4: 4px;
+  --app-space-8: 8px;
+  --app-space-12: 12px;
+  --app-space-16: 16px;
   display: flex;
   flex-direction: column;
-  width: min(100%, 376px);
-  height: min(668px, calc(100svh - 76px));
+  width: min(100%, 390px);
+  height: min(706px, calc(100svh - 66px));
   min-height: 468px;
   margin-inline: auto;
   overflow: hidden;
-  border-radius: 2px;
-  background: #fff;
+  background: var(--app-frame);
   color: var(--app-ink);
-  font: 400 13px/1.4 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  font: 400 12px/16px "PingFang SC", -apple-system, BlinkMacSystemFont, "Microsoft YaHei", sans-serif;
   text-align: left;
 }
 
 .app-phone *, .app-phone *::before, .app-phone *::after { box-sizing: border-box; }
-.app-status, .app-topbar, .app-search, .app-category-rail, .app-bottom, .app-gesture { flex: 0 0 auto; }
-.app-status { height: 26px; padding: 4px 17px 0; display: flex; align-items: center; justify-content: space-between; font-weight: 600; color: #313743; }
-.app-status-icons { display: flex; align-items: end; gap: 1px; height: 10px; }
-.app-status-icons i { display: block; width: 2px; height: 4px; border-radius: 1px; background: #424952; }
-.app-status-icons i:nth-child(2) { height: 6px; }
-.app-status-icons i:nth-child(3) { height: 8px; }
-.app-status-icons i:nth-child(4) { height: 10px; }
-.app-status-icons b { position: relative; display: block; height: 8px; width: 15px; margin: 0 2px 1px 5px; border: 1px solid #424952; border-radius: 2px; background: linear-gradient(90deg,#424952 0 82%,transparent 82%); }
-.app-status-icons b::after { position: absolute; content: ""; top: 1px; right: -3px; height: 4px; width: 1px; background: #424952; }
-.app-topbar { min-height: 52px; display: flex; align-items: center; gap: 8px; padding: 0 13px; white-space: nowrap; }
-.app-topbar strong { font-size: 19px; font-weight: 620; letter-spacing: .02em; }
-.app-back-icon { width: 9px; height: 9px; margin-left: 2px; flex: 0 0 auto; border: solid currentColor; border-width: 0 0 1.7px 1.7px; transform: rotate(45deg); }
-.app-store { display: flex; align-items: center; gap: 4px; margin-inline: 2px auto; font-size: 12px; }
-.app-store i { width: 0; height: 0; border: 3px solid transparent; border-top-color: #525963; transform: translateY(2px); }
-.app-topbar-shortcut { display: grid; justify-items: center; gap: 1px; padding-inline: 2px; font-size: 10px; }
-.app-reference-icon, .app-filter-icon { display: grid; place-items: center; width: 17px; height: 17px; font-size: 15px; line-height: 1; }
-.app-reference-icon { border: 1.5px solid currentColor; border-radius: 4px; }
-.app-filter-icon { font-size: 20px; }
-.app-search { display: flex; align-items: center; gap: 8px; min-height: 34px; margin: 0 13px 2px; padding: 0 10px; border-radius: 5px; background: #f5f6f8; color: #657080; font-size: 12px; }
-.app-magnifier { display: block; position: relative; width: 12px; height: 12px; border: 1.4px solid currentColor; border-radius: 50%; }
-.app-magnifier::after { content: ""; position: absolute; top: 9px; left: 8px; width: 5px; height: 1.4px; background: currentColor; transform: rotate(45deg); }
-.app-scan { margin-left: auto; color: #4d5968; font-size: 16px; }
-.app-category-rail { display: flex; align-items: flex-start; justify-content: space-between; gap: 2px; padding: 10px 8px 7px; overflow-x: auto; border-bottom: 1px solid var(--app-line); scrollbar-width: none; }
-.app-category-rail::-webkit-scrollbar { display: none; }
-.app-category { min-width: 55px; display: grid; justify-items: center; gap: 3px; padding: 0 2px; white-space: nowrap; font-size: 11px; }
-.app-category b { display: grid; place-items: center; width: 29px; height: 30px; border-radius: 9px 13px 10px 9px; color: var(--pack-ink); background: linear-gradient(145deg,var(--pack-light),var(--pack-base)); font-size: 15px; font-weight: 800; box-shadow: inset 0 0 0 1px rgba(35,26,22,.04); }
-.app-category.is-active { color: var(--app-blue); font-weight: 600; }
-.app-color-butter { --pack-light: #fff1b6; --pack-base: #f4c756; --pack-ink: #754018; }
-.app-color-green { --pack-light: #e3f3d7; --pack-base: #a0cb86; --pack-ink: #2c6541; }
-.app-color-rose { --pack-light: #ffe6e8; --pack-base: #f19fac; --pack-ink: #912f48; }
-.app-color-cocoa { --pack-light: #ecd2bd; --pack-base: #b47658; --pack-ink: #572d27; }
-.app-color-apricot { --pack-light: #fff0d9; --pack-base: #f9bc92; --pack-ink: #984720; }
-.app-body { min-height: 0; flex: 1; display: grid; grid-template-columns: minmax(88px, 27%) minmax(0, 1fr); }
-.app-topic-list, .app-products { min-width: 0; min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #dfe4eb transparent; }
-.app-topic-list { background: var(--app-gray); }
+.app-status, .app-topbar, .app-search-row, .app-category-rail, .app-bottom, .app-gesture { flex: 0 0 auto; }
+.app-icon { display: block; flex: 0 0 auto; width: 24px; height: 24px; background: currentColor; mask: center / contain no-repeat; }
+.app-status { height: 24px; padding: 0 var(--app-space-16); display: flex; align-items: center; justify-content: space-between; font-weight: 500; }
+.app-status-icons { display: flex; align-items: center; gap: 1px; }
+.app-status-icons .app-icon { width: 14px; height: 14px; }
+.app-status-icons .app-icon--battery { width: 18px; height: 18px; }
+.app-topbar { height: 44px; display: flex; align-items: center; gap: var(--app-space-4); padding: 0 var(--app-space-8); white-space: nowrap; }
+.app-topbar strong { font-size: 18px; line-height: 24px; font-weight: 500; }
+.app-store { display: flex; align-items: center; gap: var(--app-space-4); margin-inline: var(--app-space-8) auto; font-size: 14px; line-height: 20px; color: var(--app-subtle); }
+.app-store i { width: 0; height: 0; border: 3px solid transparent; border-top-color: currentColor; transform: translateY(2px); }
+.app-topbar-shortcut { display: grid; justify-items: center; min-width: 36px; font-size: 10px; line-height: 14px; }
+.app-topbar-shortcut .app-icon { width: 20px; height: 20px; }
+.app-reference { position: relative; display: grid; width: 20px; height: 20px; place-items: center; }
+.app-reference .app-icon { width: 17px; height: 17px; }
+.app-reference b { z-index: 1; position: absolute; top: -3px; left: 10px; padding: 0 3px; border-radius: 6px 6px 6px 0; background: var(--app-red); color: var(--app-frame); font-size: 8px; font-weight: 500; line-height: 10px; white-space: nowrap; }
+.app-search-row { display: flex; align-items: center; gap: var(--app-space-4); padding: var(--app-space-4) var(--app-space-12); min-height: 40px; }
+.app-search { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--app-space-4); height: 32px; padding: 0 var(--app-space-8); border-radius: 4px; background: var(--app-page); color: var(--app-muted); font-size: 14px; line-height: 20px; }
+.app-search .app-icon { width: 20px; height: 20px; }
+.app-search .app-icon--scan { margin-left: auto; color: var(--app-subtle); }
+.app-search span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.app-category-rail { position: relative; min-width: 0; padding-right: 30px; border-bottom: 1px solid var(--app-line); }
+.app-category-tiles { display: flex; gap: var(--app-space-4); padding: var(--app-space-8) 0 var(--app-space-8) var(--app-space-8); overflow-x: auto; scrollbar-width: none; }
+.app-category-tiles::-webkit-scrollbar { display: none; }
+.app-category { flex: 0 0 53px; display: grid; justify-items: center; align-content: start; gap: var(--app-space-4); white-space: nowrap; font-size: 12px; line-height: 16px; }
+.app-category.is-active { color: var(--app-blue); font-weight: 500; }
+.app-category-art { position: relative; display: grid; place-items: center; width: 40px; height: 40px; overflow: hidden; border-radius: 50%; background: var(--pack-scene); }
+.app-category-art b { position: relative; display: block; width: 24px; height: 30px; transform: rotate(-10deg); border-radius: 3px; background: linear-gradient(92deg, #0002, transparent 20% 75%, #0002), linear-gradient(145deg, var(--pack-light), var(--pack-base)); box-shadow: 1px 2px 3px #11142533; }
+.app-category-art b::after { content: ""; position: absolute; left: 4px; bottom: 5px; width: 17px; height: 14px; border-radius: 48%; background: radial-gradient(circle at 35% 40%, var(--pack-ink) 1px, transparent 2px), radial-gradient(circle at 65% 60%, var(--pack-ink) 1px, transparent 2px), radial-gradient(ellipse, #fff8 55%, transparent 61%); }
+.app-categories-menu { position: absolute; inset: 0 0 0 auto; width: 30px; display: grid; place-items: center; background: var(--app-frame); box-shadow: -7px 0 10px var(--app-frame); color: var(--app-subtle); }
+.app-categories-menu::before { content: ""; width: 15px; height: 12px; background: linear-gradient(currentColor,currentColor) left top / 15px 1.5px no-repeat, linear-gradient(currentColor,currentColor) left center / 15px 1.5px no-repeat, linear-gradient(currentColor,currentColor) left bottom / 9px 1.5px no-repeat, linear-gradient(currentColor,currentColor) right bottom / 3px 1.5px no-repeat; }
+.app-color-butter { --pack-light: #fff4c9; --pack-base: #efbd49; --pack-ink: #98602b; --pack-scene: #fff1d5; }
+.app-color-green { --pack-light: #dceeae; --pack-base: #507e63; --pack-ink: #59462f; --pack-scene: #e6f3d1; }
+.app-color-rose { --pack-light: #ffe5e9; --pack-base: #e889a3; --pack-ink: #9b214c; --pack-scene: #f9e5ee; }
+.app-color-cocoa { --pack-light: #f1deba; --pack-base: #986048; --pack-ink: #382130; --pack-scene: #f0e3eb; }
+.app-color-apricot { --pack-light: #fff3d5; --pack-base: #f8bc78; --pack-ink: #8d5731; --pack-scene: #fff4df; }
+.app-color-milk { --pack-light: #fff; --pack-base: #d3e4da; --pack-ink: #166243; --pack-scene: #f0f2dd; }
+.app-body { min-height: 0; flex: 1; display: grid; grid-template-columns: minmax(91px, 26%) minmax(0, 1fr); }
+.app-topic-list, .app-products { min-width: 0; min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--app-line) transparent; }
+.app-topic-list { background: var(--app-page); }
 .app-phone .app-topic, .app-phone .app-leaf {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: var(--app-space-4);
   width: 100%;
-  min-height: 47px;
+  min-height: 52px;
   border: 0;
   border-radius: 0;
-  padding: 7px 6px 7px 8px;
+  padding: var(--app-space-8) var(--app-space-4) var(--app-space-8) var(--app-space-8);
   background: transparent;
-  color: #414c5a;
+  color: var(--app-subtle);
   cursor: pointer;
-  font-family: inherit;
-  font-size: 12px;
-  font-weight: 400;
-  line-height: 1.25;
+  font: inherit;
   text-align: left;
   white-space: normal;
 }
 .app-phone .app-topic:focus-visible, .app-phone .app-leaf:focus-visible { outline: 2px solid var(--app-blue); outline-offset: -2px; }
-.app-phone .app-topic:hover, .app-phone .app-leaf:hover { background: #eef5ff; }
-.app-phone .app-topic.is-active { background: #fff; color: var(--app-blue); font-weight: 650; }
-.app-topic.is-active::before { position: absolute; content: ""; left: 0; top: 12px; bottom: 12px; width: 3px; border-radius: 0 3px 3px 0; background: var(--app-blue); }
-.app-topic-icon { flex: 0 0 15px; display: grid; place-items: center; height: 16px; width: 15px; border-radius: 4px; background: #e8f1fb; color: #235f91; font-size: 10px; line-height: 1; }
+.app-phone .app-topic.is-active { background: var(--app-frame); color: var(--app-blue); font-weight: 600; }
+.app-topic.is-active::before { position: absolute; content: ""; left: 0; top: calc(50% - 12px); width: 3px; height: 24px; border-radius: 0 4px 4px 0; background: var(--app-blue); }
 .app-topic-name { min-width: 0; overflow-wrap: anywhere; }
-.app-chevron { flex: 0 0 5px; height: 5px; width: 5px; margin: 0 2px 1px auto; border: solid currentColor; border-width: 0 1.3px 1.3px 0; transform: rotate(45deg); }
+.app-topic-icon { flex: 0 0 auto; display: inline-grid; place-items: center; vertical-align: middle; width: 16px; height: 16px; border-radius: 3px; color: #fff; background: #69718c; }
+.app-topic-icon i { position: relative; display: block; width: 10px; height: 10px; }
+.app-badge--gift { background: #c31e39; }
+.app-badge--gift i { background: linear-gradient(90deg, transparent 43%, #c31e39 43% 56%, transparent 56%), linear-gradient(transparent 45%, #c31e39 45% 55%, transparent 55%), currentColor; clip-path: polygon(0 30%,21% 30%,10% 5%,38% 5%,50% 22%,63% 5%,90% 5%,79% 30%,100% 30%,100% 52%,90% 52%,90% 100%,10% 100%,10% 52%,0 52%); }
+.app-badge--celebration { background: #e52c49; }
+.app-badge--celebration i { background: currentColor; clip-path: polygon(8% 100%,25% 36%,38% 43%,47% 22%,57% 28%,64% 9%,75% 17%,63% 44%,80% 45%,93% 31%,100% 44%,79% 58%,62% 56%,74% 70%); }
+.app-badge--cart { background: #01a1ff; }
+.app-badge--cart i { background: currentColor; clip-path: polygon(0 2%,23% 2%,30% 21%,100% 21%,90% 70%,31% 70%,31% 79%,84% 79%,84% 100%,68% 100%,68% 90%,49% 90%,49% 100%,31% 100%,31% 80%,20% 20%,0 20%); }
+.app-badge--tag { background: #6c26fd; }
+.app-badge--tag i { background: radial-gradient(circle at 73% 24%, #6c26fd 1px, transparent 1.2px), currentColor; clip-path: polygon(0 53%,50% 4%,94% 6%,94% 44%,42% 99%); }
+.app-badge--fire { background: #ff3b52; }
+.app-badge--fire i { border-radius: 70% 10% 65% 55%; transform: rotate(-24deg) scale(.86, 1); background: radial-gradient(circle at 54% 75%,#ff3b52 1.6px,transparent 2px), currentColor; }
+.app-badge--spark { background: #00a870; }
+.app-badge--spark i { background: currentColor; clip-path: polygon(51% 0,64% 39%,100% 50%,64% 64%,51% 100%,36% 64%,0 50%,38% 39%); }
+.app-badge--cookie { background: #d48458; }
+.app-badge--cookie i { border-radius: 50%; background: radial-gradient(circle at 35% 38%,#d48458 .9px,transparent 1.2px),radial-gradient(circle at 62% 66%,#d48458 .9px,transparent 1.2px),radial-gradient(circle at 72% 29%,#d48458 .9px,transparent 1.2px),currentColor; }
+.app-badge--star { background: #f1af02; }
+.app-badge--star i { background: currentColor; clip-path: polygon(50% 0,61% 36%,100% 38%,70% 62%,80% 100%,50% 77%,20% 100%,30% 63%,0 38%,39% 36%); }
+.app-badge--basket { background: #8f59ff; }
+.app-badge--basket i { border: 1px solid currentColor; border-top-width: 2px; border-radius: 1px 1px 3px 3px; width: 10px; height: 7px; margin-top: 2px; }
+.app-badge--basket i::after { content:""; position:absolute; top:-5px; left:2px; width:5px; height:4px; border:1px solid currentColor; border-bottom:0; border-radius:4px 4px 0 0; }
+.app-chevron { flex: 0 0 5px; height: 5px; width: 5px; margin: 0 2px 1px auto; border: solid currentColor; border-width: 0 1.25px 1.25px 0; transform: rotate(45deg); }
 .app-topic.is-active .app-chevron { transform: rotate(225deg); margin-bottom: -3px; }
-.app-phone .app-leaf { min-height: 41px; padding-left: 18px; background: #fff; font-size: 11px; }
-.app-leaf::before { position: absolute; content: ""; left: 9px; top: calc(50% - 5px); height: 6px; width: 5px; border: solid #c8ced8; border-width: 0 0 1px 1px; }
-.app-phone .app-leaf.is-active { color: var(--app-blue); font-weight: 650; }
+.app-phone .app-leaf { min-height: 44px; gap: var(--app-space-4); padding-left: 15px; background: var(--app-frame); }
+.app-leaf::before { position: absolute; content: ""; left: var(--app-space-8); top: calc(50% - 6px); height: 6px; width: 5px; border: solid var(--app-disabled); border-width: 0 0 1px 1px; }
+.app-phone .app-leaf.is-active { color: var(--app-blue); font-weight: 500; }
 .app-leaf.is-active::before { border-color: var(--app-blue); }
-.app-leaf .app-topic-icon { flex-basis: 13px; width: 13px; height: 14px; font-size: 9px; }
-.app-products { background: #fff; }
-.app-product-sort { display: flex; align-items: center; gap: 12px; min-height: 30px; padding: 3px 8px; color: #515a65; white-space: nowrap; font-size: 10px; }
-.app-product-sort i { margin-left: 1px; color: #aab2be; font-style: normal; }
-.app-product-card { padding: 7px 9px 9px; border-bottom: 1px solid var(--app-line); }
-.app-product-main { display: grid; align-items: start; grid-template-columns: 64px minmax(0, 1fr); gap: 8px; }
-.app-product-image { display: grid; place-items: center; height: 75px; border-radius: 5px; background: linear-gradient(135deg,#f9fafb,#f4f5f7); }
-.app-product-package { position: relative; display: grid; place-items: center; width: 38px; height: 48px; padding-top: 2px; isolation: isolate; transform: rotate(-8deg); border-radius: 4px 4px 6px 5px; box-shadow: 3px 5px 5px rgba(26,32,44,.14), inset 0 -3px 0 rgba(75,28,22,.1); color: var(--pack-ink); background: linear-gradient(133deg, var(--pack-light), var(--pack-base)); font-size: 10px; font-weight: 800; }
-.app-product-package::before { position: absolute; content: ""; z-index: -1; inset: 4px 0 auto; border-top: 1px dashed rgba(104,61,42,.19); }
-.app-product-package::after { position: absolute; content: ""; z-index: -1; width: 24px; height: 24px; border-radius: 50%; background: rgba(255,255,255,.45); }
+.app-leaf .app-topic-icon { width: 13px; height: 13px; }
+.app-leaf .app-topic-icon i { scale: .83; }
+.app-products { background: var(--app-frame); }
+.app-product-sort { display: flex; align-items: center; gap: var(--app-space-8); min-height: 28px; padding: var(--app-space-4) var(--app-space-8); color: var(--app-subtle); white-space: nowrap; font-size: 12px; line-height: 16px; }
+.app-product-sort i { position: relative; display: inline-block; width: 6px; height: 10px; margin-left: 2px; color: var(--app-disabled); }
+.app-product-sort i::before, .app-product-sort i::after { content: ""; position: absolute; left: 0; width: 0; border: 3px solid transparent; }
+.app-product-sort i::before { top: -3px; border-bottom-color: currentColor; }
+.app-product-sort i::after { bottom: -3px; border-top-color: currentColor; }
+.app-product-card { padding: 5px var(--app-space-8) var(--app-space-8); border-bottom: 1px solid var(--app-line); }
+.app-product-main { display: grid; align-items: start; grid-template-columns: minmax(50px, 72px) minmax(0, 1fr); gap: var(--app-space-8); }
+.app-product-image { display: grid; place-items: center; height: 72px; border-radius: 4px; background: var(--app-module); }
+.app-product-package { position: relative; display: grid; place-items: center; width: 42px; height: 55px; isolation: isolate; transform: rotate(-7deg); border-radius: 4px 4px 6px 5px; box-shadow: 2px 3px 3px #11142533; background: linear-gradient(90deg, #11142521, transparent 18% 72%, #1114252b), linear-gradient(140deg, var(--pack-light), var(--pack-base)); }
+.app-product-package::before { position: absolute; content: ""; inset: 3px 0; border-block: 1px dashed #11142536; }
+.app-product-package::after { position: absolute; content: ""; top: 10px; width: 17px; height: 6px; border-radius: 2px; background: var(--pack-ink); opacity: .9; }
+.app-product-package i { position: absolute; bottom: 8px; width: 29px; height: 25px; border-radius: 50%; background: radial-gradient(ellipse at 37% 37%, var(--pack-base) 2px, var(--pack-ink) 3px, transparent 4px), radial-gradient(ellipse at 64% 59%, var(--pack-base) 3px, var(--pack-ink) 4px, transparent 5px), radial-gradient(ellipse at 41% 63%, var(--pack-base) 2px, var(--pack-ink) 3px, transparent 4px), radial-gradient(ellipse,#fff9 62%,transparent 70%); }
 .app-product-description { min-width: 0; }
-.app-product-name { color: #202631; font-weight: 650; font-size: 13px; overflow-wrap: anywhere; }
-.app-product-labels { display: flex; flex-wrap: wrap; gap: 3px; margin: 3px 0 1px; }
-.app-product-labels span { padding: 0 4px; border-radius: 2px; background: #edf5ff; color: #126aba; font-size: 10px; line-height: 15px; }
-.app-product-field { margin-top: 2px; color: var(--app-muted); font-size: 10px; }
-.app-product-footer { display: flex; align-items: center; justify-content: space-between; gap: 2px; min-height: 25px; margin-top: 3px; }
-.app-product-price { color: #e74353; white-space: nowrap; font-weight: 650; font-size: 13px; }
-.app-product-price small { font-size: 9px; }
-.app-product-qty { display: flex; align-items: center; gap: 5px; white-space: nowrap; font-size: 10px; }
-.app-product-qty span:first-child, .app-product-qty span:last-child { display: grid; place-items: center; width: 16px; height: 16px; border: 1px solid #1a7cec; border-radius: 50%; color: #1a7cec; font-size: 13px; font-weight: 600; line-height: 1; }
-.app-product-qty span:last-child { background: #1a7cec; color: #fff; }
-.app-product-inventory { margin-top: 6px; display: grid; grid-template-columns: 1fr 1fr; gap: 1px 5px; padding: 5px 6px; border-radius: 3px; background: #f7f8fa; color: #667080; font-size: 10px; }
-.app-product-inventory b { color: #394251; font-weight: 500; }
-.app-empty-products { min-height: 80%; display: grid; align-content: center; justify-items: center; color: #818b98; }
-.app-empty-products span { display: grid; place-items: center; width: 59px; height: 47px; border-radius: 13px 13px 18px 8px; background: #ecf4ff; color: #6299de; font-size: 26px; }
-.app-empty-products p { margin: 10px 0; }
-.app-bottom { display: grid; grid-template-columns: repeat(3, 1fr); min-height: 50px; align-items: center; justify-items: center; border-top: 1px solid var(--app-line); color: #4c5869; font-size: 10px; }
-.app-bottom > span { display: grid; gap: 3px; justify-items: center; }
+.app-product-name { color: var(--app-ink); font-weight: 500; font-size: 14px; line-height: 20px; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.app-product-labels { display: flex; flex-wrap: wrap; gap: var(--app-space-2); margin-top: var(--app-space-2); }
+.app-product-tag { display: inline-block; padding-inline: var(--app-space-4); border-radius: 2px; background: var(--app-page); color: var(--app-subtle); font-size: 10px; font-weight: 500; line-height: 14px; white-space: nowrap; vertical-align: 1px; }
+.app-product-name .app-product-tag { margin-right: var(--app-space-4); }
+.app-product-tag--new { background: var(--app-success); color: var(--app-frame); }
+.app-product-tag--required { background: #ffe5e6; color: #f21331; }
+.app-product-tag--split,.app-product-tag--discount { background: #ffecdb; color: #f05400; }
+.app-product-tag--gift { background: var(--app-blue-bright); color: #0064de; }
+.app-product-field { color: var(--app-muted); font-size: 12px; line-height: 16px; }
+.app-product-field span { color: var(--app-subtle); }
+.app-product-footer { display: flex; align-items: center; justify-content: space-between; gap: var(--app-space-2); min-height: 24px; margin-top: var(--app-space-4); }
+.app-product-price { color: var(--app-red); white-space: nowrap; font-weight: 500; font-size: 14px; line-height: 20px; }
+.app-product-price small { font-size: 10px; }
+.app-product-qty { display: flex; align-items: center; gap: var(--app-space-4); white-space: nowrap; font-size: 14px; }
+.app-product-qty i { position: relative; display: block; width: 20px; height: 20px; border: 1px solid var(--app-blue); border-radius: 50%; color: var(--app-blue); }
+.app-product-qty .app-qty-plus { background: var(--app-blue); color: var(--app-frame); }
+.app-product-qty i::before, .app-qty-plus::after { content: ""; position: absolute; top: 50%; left: 50%; width: 9px; height: 1.5px; transform: translate(-50%, -50%); background: currentColor; }
+.app-qty-plus::after { transform: translate(-50%, -50%) rotate(90deg); }
+.app-product-inventory { display: grid; grid-template-columns: 1fr 1fr; gap: 0 var(--app-space-4); margin-top: var(--app-space-8); padding: var(--app-space-4) var(--app-space-8); border-radius: 4px; background: var(--app-page); color: var(--app-muted); font-size: 12px; line-height: 16px; }
+.app-product-inventory b { color: var(--app-subtle); font-weight: 400; }
+.app-empty-products { min-height: 80%; display: grid; align-content: center; justify-items: center; color: var(--app-muted); }
+.app-empty-products .app-icon { width: 46px; height: 46px; color: #8cc6ff; }
+.app-empty-products p { margin: var(--app-space-8) 0; }
+.app-bottom { display: grid; grid-template-columns: repeat(3, 1fr); min-height: 48px; align-items: center; justify-items: center; border-top: 1px solid var(--app-line); color: var(--app-subtle); font-size: 10px; line-height: 14px; }
+.app-bottom > span { display: grid; gap: var(--app-space-2); justify-items: center; }
 .app-bottom .is-active { color: var(--app-blue); }
-.app-category-icon { display: grid; grid-template-columns: repeat(2,6px); grid-auto-rows: 6px; align-content: center; gap: 2px; height: 18px; }
+.app-bottom .app-icon { width: 22px; height: 22px; }
+.app-category-icon { display: grid; grid-template-columns: repeat(2,7px); grid-auto-rows: 7px; align-content: center; gap: 2px; height: 22px; }
 .app-category-icon b { border: 1.4px solid currentColor; border-radius: 2px; }
-.app-cart-icon { position: relative; width: 15px; height: 11px; margin: 2px 0 5px; border: 1.7px solid currentColor; border-radius: 1px 1px 3px 3px; transform: skew(-8deg); }
-.app-cart-icon::before { position: absolute; content: ""; top: -4px; left: -5px; width: 5px; height: 2px; background: currentColor; transform: rotate(17deg); }
-.app-cart-icon::after { position: absolute; content: ""; top: 10px; left: 2px; width: 3px; height: 3px; border-radius: 50%; background: currentColor; box-shadow: 6px 0 0 currentColor; }
-.app-orders-icon { position: relative; width: 14px; height: 17px; margin-bottom: 1px; border: 1.6px solid currentColor; border-radius: 2px 2px 5px 2px; }
-.app-orders-icon::before { position: absolute; content: ""; top: 4px; left: 2px; width: 6px; height: 1px; background: currentColor; box-shadow: 0 4px 0 currentColor; }
-.app-gesture { height: 13px; display: grid; place-items: center; }
-.app-gesture i { width: min(31%, 112px); height: 4px; border-radius: 4px; background: #17202a; }
+.app-category-icon b:last-child { border-radius: 50%; }
+.app-cart-icon { position: relative; width: 17px; height: 12px; margin: 3px 0 7px; border: 1.6px solid currentColor; border-radius: 1px 1px 3px 3px; transform: skew(-8deg); }
+.app-cart-icon::before { position: absolute; content: ""; top: -4px; left: -5px; width: 5px; height: 1.5px; background: currentColor; transform: rotate(17deg); }
+.app-cart-icon::after { position: absolute; content: ""; top: 12px; left: 2px; width: 3px; height: 3px; border-radius: 50%; background: currentColor; box-shadow: 7px 0 0 currentColor; }
+.app-home-icon { position: relative; width: 22px; height: 22px; display: grid; place-items: center; }
+.app-home-icon::before, .app-home-icon::after { position: absolute; content: ""; }
+.app-home-icon::before { top: 3px; width: 13px; height: 13px; transform: rotate(45deg); border-left: 1.5px solid currentColor; border-top: 1.5px solid currentColor; }
+.app-home-icon::after { left: 4.5px; bottom: 3px; width: 13px; height: 11px; border: solid currentColor; border-width: 0 1.5px 1.5px; border-radius: 0 0 2px 2px; }
+.app-gesture { height: 15px; display: grid; place-items: center; }
+.app-gesture i { width: min(36%, 134px); height: 4px; border-radius: 4px; background: var(--app-ink); }
+.app-phone--pc { --pc-app-preview-blue: #2167ff; }
+.app-phone--pc .app-status, .app-phone--pc .app-topbar, .app-phone--pc .app-search-row { background: var(--pc-app-preview-blue); color: #fff; }
+.app-phone--pc .app-store { color: #fff; }
+.app-phone--pc .app-search { background: #ffffff38; color: #fff; }
+.app-phone--pc .app-search .app-icon--scan { color: #fff; }
+.app-phone--pc .app-bottom { grid-template-columns: repeat(4,1fr); }
+@media (max-width: 360px) {
+  .app-topbar-shortcut { min-width: 32px; }
+  .app-store { margin-inline-start: var(--app-space-4); font-size: 12px; }
+  .app-product-main { grid-template-columns: 50px minmax(0,1fr); gap: var(--app-space-4); }
+  .app-product-image { height: 60px; }
+  .app-product-package { width: 34px; height: 47px; }
+  .app-product-price { font-size: 12px; }
+  .app-product-qty { font-size: 12px; }
+  .app-product-qty i { width: 18px; height: 18px; }
+  .app-product-inventory { padding-inline: var(--app-space-4); }
+}
+.app-icon--back { mask-image: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAABICAYAAABV7bNHAAAACXBIWXMAACE4AAAhOAFFljFgAAAAyUlEQVR4nO3aSwrCQBBF0YLoVsQ9O/MzEBepCBFESOXhRKHPgZ6FEC50oJuqAgAAAODHdvPiw6aqjlV1n9fh84HR41zf4rzW/tcf9s9xBKo+znO7DW2qqstCnNscb1iTOMvEaYjTEKchTkOchjgNcRriNMRpiNMQpyHOitPCqfw6+qm85ls/cRoCBWyx4Cd9bm4Ht2svGMEk0jqRAiIFRAqIFBApIFJApIBIAZECIgVECogUMEAVMIIXMMQZMAYcMkgOAAAAUF97APWg8htFiR5lAAAAAElFTkSuQmCC); }
+.app-icon--search { mask-image: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAABICAYAAABV7bNHAAAACXBIWXMAACE4AAAhOAFFljFgAAAD/0lEQVR4nO2by28PURTHP422EoqFYuG58EpEsZFoPROpPfUnKO1GUBUiYtWkoWhZeOxEUo8/gLBWyyKKFfGI14boK1pJ5Sbnl/wyOTOdMvfOnbqf5G7mN5nz/Z25c++5554LgUAgEAgEpkYlsByoA7ZIq5Nr5rf/jrVAK3AHeA2MARMxbUzuuQ20AGuYpiwC2oDnCc5I254Bx4CFTAOWAVeAkQwcE23mmT3AUgpIFXAYGLLgGM1RZ4GZFIRNMm5M9scGgQfAOeAA0ATsltYk187LPYMpnvcS2IDnHAJGE/7Ed+AqsH2KM5S5dwdwTZ4R93xjuxkPqQA6E4R/Ao4CNRnYqpFB+nOCvQ7R5AUV8mY1oeNAFzDHgt25wAWxodm+6ouTOmMEvgcaHNjfDLxJ6Em5jzkTSnsMzHeooxboi9FiBvtc2BgzIN8HZuWgZ5bMeNrA7Xx2mxkzlT/OyTkljO0nMSFAtUshZxQR7xx/Vkmf2wdF3ymXy4dRZbaqxx8alNltGFjiwvhl5e2YiNc3Lik6zTWrLFQWnp8sxTlZxElflF5kNQvQprwVEyH7Srtrvc+VtdVs/KVGWbs9tZkJnFDCed+5ruheZcNQq2LIrMp9Z6ei+6ANQ3cjRn5KYsx3qpXEnclxZ86riBET1heFhxHtA1kbqFR2H0wmsChciGj/lfWW0grlO/YyczeFrINZEWRGnWJgL8Vhn6J/XZYG6hUDjRSHRkW/2cHNjPqCO2iPbQfVFfwTa7L9iS0Pg3QylTI1+p7iiOOi7WneEALFSbgTeQuDBV5q9Now1KKMQ2Y72Hd2uRo/1yiGzI6q79xQdK+0ZeyZkjDLYr/dFiYV/COiud91yvUY/nJC0XvEddL+syTIfWMe8NV10j5u28ekE3yjR9Fp4iHrLFV60bijSo60bAN+K71nsSsBp2PKXcy2b94sAD4q+k66Ll54pYjoy7l4wcyoLxRdA66LF5LKXx7k5CTjnG+KnhHJRuRCsyKo1JNqHX9WWs/JtYCqREeMMFOCshU3JXhvYzRMyBoy1zMfFbLDqokbl4qKuZbinG5ltvLWSR0JAk2VxfEMy4DblSBwsnbPh+zDgRSF5NdlO3gqYqtlVX5DWVtFB2Sj4ZbPTtogNYGTvdEh2fHskr3y/WVHEfbLNROhP0p55mOgbLaa4buTquQwS5ozFrYOs3jvJKQmsFvC/KwdMywTQNLyoRBOQlbQR6V46V8d0y8pCxP7pKEwTiqxSsaXXhk3orsl5e2X3NMrQenfZgIL56RyKqWQYH3Zod71cs38sawotJNcEZyUssdGt7BK7WaaB/zvTlqbtzjfnRQcFHHSzTLnmKVMQGG1tEAgEAgEmJ78AXJk85IR3sjCAAAAAElFTkSuQmCC); }
+.app-icon--filter { mask-image: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAABICAYAAABV7bNHAAAACXBIWXMAACE4AAAhOAFFljFgAAABvklEQVR4nO2bP0oDQRSHP+20FjyBf8EbWGyxll5CBK1yjoBHsBVJ4RWsghLwCIIeQSy1UBlItcxkNnGy82b398Grstl979vJe2E2ASGEEEIIIYQQ1jkG6sLD1bAWboHfnoSrJSmHBopKHa6mZBwYKCh1uJqScmegqFThaknOFjDzXOwHGBlovs0YzXNr5jub17IWdoBXz0XfgV3skDXPI+DDc/EXYJv8uNXx7MnvEzjpKokK+PIk8QBsko8N4N6T1zdw1nUyF4EGOCYf40BO10oIkzcMK0va6kfeRFO0PjSyjtVSvnZkuZO5V+5KdNULrPQ+s9PE3Di3VIDJcW7lI2B6nOduokWM81xjuKhx3vWdL3KcL0s97z/NIict3jsJ9DJ3zl5xucLmeehhgTtXL7nxFOsmU4jKc7w7R2+pEghadHzxVBK0GAmKIEERJCiCBEWQoAgSFEGCIkhQBAmKIEERJCiCBEWQoMSCrrTdgVfQKfAY2E0c9H5QDUwDYtps0fZWUN1CzFp+IV+CoLcWYqZ9fIrRVtCieALOGRCVxPxP0OBWTNsHgYPpMcv+70xiAuwDe6EXhRBCCCGEwDp/0e+6szCYVc8AAAAASUVORK5CYII=); }
+.app-icon--scan { mask-image: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAABICAYAAABV7bNHAAAACXBIWXMAACE4AAAhOAFFljFgAAABCElEQVR4nO3bQQqDMBCF4XcaCZ5iFt7I4+SwFqGFLgoqSZwZ+3+QnYXXRxSNRgIAAAA6mCUtB8MkTUGzLe/jhqiStgtjP/4u7tnKxQCfsf9utBDZLEKIzgXt/8m1oKq4p9gtBa2JLtKrR0GmPIbnNwqioCbGDKKgJsYMun4zVpTHLfmr001gqvyT001gL9nzAwAA4Mnmk++neg+vpd7hi+e9R9jnxBKgnNArDSVAMaEL2nGKncBFGgAAAHjai7eh+WuGJQWv/CXTE7NHfuPzFwpqYswgCmpizCAKamI/ZhBbEb6wmeWABX79EmI7VHlgQUM/A96S7xcblm0O/BGB+6ZeAAAA6H+8ABC8FOMJQYkTAAAAAElFTkSuQmCC); }
+.app-icon--trend { mask-image: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAABICAYAAABV7bNHAAAACXBIWXMAACE4AAAhOAFFljFgAAABz0lEQVR4nO2ZTUrDUBhFjyZCcSouQEEpjkVw5sCRDsQNiDNBxB24At1BJ0V0EIur0Ik7UHABilOrDipK4RVKyH9f6cvLPfCgpGmaHu6X3qYghBBCCCGEEEIIIYQQPrMB7FZcx8AeHtMB/iysZzykbUnOaHmXpLZlQUd4SMeioB0afpE+Bb6bKKgIK8BbUxOUx5L5lmrsiGXRAh4SZPxIEMwBNwkifoELCYKrlFE6N+PU6BE7SZFzaZ6vhaB1s2xzAAwSBNwB83UQFALdsRPrmm022AL6CR/+0VywcV1QANwmnFwPWJhS13kFlmP7OikoSJFjQ1Ja1/kA1hL2d05QCEQFylpUYdxaZoTix+qbkcN1QUFOciZJUlbXOcx4nTOCwozkRDnPhRN0nbMKt0qG25xJTs8ICFISUCRJeV2nzK2S4WPn5IyoImm/QNeZZRezJqeKpE3gM2G/J2ARxwkqyCkjqUzXcY7QwkU36xj3wEvC9ndgFY+TUyZJ8fUFbNOA5FQplgPzw7RxcopKyus6Xo1V2XEr2nVmyvWUkhMnjL1Xt2TXcepfzciynJmXOpuCoinKqSWdMTnDEZCcusdeCCGEEEIIIYQQQgghhBD4wz/1PMFhmAwgeAAAAABJRU5ErkJggg==); }
+.app-icon--dashboard { mask-image: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAABICAYAAABV7bNHAAAACXBIWXMAACE4AAAhOAFFljFgAAABIUlEQVR4nO2bwQ3DIAxFPU6UKXzoRhknw1L1EPXW31SAbfqexBWjl4RgMGYAAAAAAB3YzezRqe0F4t7iNLPWuZ2J495iGzDIq20J497GBw7UE8ZFkE0QdPwwQR4d3qAZcbsI8gn9RMUNC+AI+gyCBAgSIEiAIAGCBAgSIEiAIAGCBH8l6AhKVssIakH7QQiqKGgL2vosIyhq87yUoIjjl3KCZoMgAYIECBIgSICg1QTtCX7zKQ8OMy0Ue7VlU42WUZAHDZTyF9NPskQBlQdPlulL8LzTN0zSKECQAEECBAkQJEDQIEH85ldcKPqEfkqnGj6hn9LJqk/oB0G2cKX9wVWEnNUdZeaghqA3XKj7gnPA27PMlcwLLvUCAAAAALwMPAFlXv2N6+8DEQAAAABJRU5ErkJggg==); }
+.app-icon--orders { mask-image: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAABICAYAAABV7bNHAAAACXBIWXMAACE4AAAhOAFFljFgAAABYUlEQVR4nO2cUWrDMAxAdZphcgp97EY5jg+bYehgjARVkZLK4T3wX7HdV0mOTVwRAAAAsFlE5Dupjb4eRReRLbmNPh9Bu0DObxt9T5cyKiJffz6nFwrSE/MpkzL9RkGe+ZRKmXYgaD1RmNcDQd75XI4mCNKkcb2CzoybMtHNmWKZgjyr5McErc4inS1or0gfpeTlqHPgllQLvP1k/TBu9MTAPWk18fQzlSB5pV3G88i7/Uwn6G4QZIAgAwQZIMgAQQYIMkCQAYKeIGhJPKj3nhaWF9Qd5zTR1mcT1G6Uc7SzR5BMLGhAiglFeheOOwyU8yAEhVAiCEEhlAjKE7SwFxMeFP/DXsxA2azGBQ3YiwlFeheWeQPlOQhBIZQIQlAIJYIQFEKJIASFUCIIQSGUCEJQCCWCEBRCky7IXd1K3fbZJmkIkgKCWoFIKH+NvBf4suX/iGApUIijb8ICAADIc/kBNupUo8VY7CgAAAAASUVORK5CYII=); }
+.app-icon--battery { mask-image: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAABICAYAAABV7bNHAAAACXBIWXMAACE4AAAhOAFFljFgAAAA2ElEQVR4nO3aQQqDMBAF0DlNEU+RRW/kcTysJVC6a0dobEd5D2at89UQk0QAAAAAAIw0R8T95NV7OMQaEdtFqvcy1FSgqdHVexqmFWhodPWeBBR/DGgpMODureUfAbU4j8PvvwlIQF9pF3+Dbs867ALVfbr/dcQEsl00oGnUBLJdNKBhfTUBCWjzBoVP7B1jUEJACQElBJQQUEJACQElBJTws5qw3JGwYJawaJ8QUMWAlgIbgqU3DreTl4DihwFNBZ546eMvnQNUO8wFBtyyR/AAAAAAAOLlAdFR/2ucd0j0AAAAAElFTkSuQmCC); }
+.app-icon--signal { mask-image: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAABICAYAAABV7bNHAAAACXBIWXMAACE4AAAhOAFFljFgAAAA20lEQVR4nO3aQQrDIBBA0TmNeAzv6WFbAilEKNgshEl9DwIlZOPH2FkkAgAAAIBEynnxRY+I13kdv7molzif67jHqX0JdNzjJNCEQBMCTQg0sW2g8uPgt2WgfmPw2y5QvTn4bReo3VywQCHQwA6aEGhCoIltA5VFg99fBOoLB7/HB6qLB7/HB2qLFyxQCDSwg8IrNnAGTWwbqCQZ/FIG6okGv3SBarLBL12glmzBAoVAAzsovGIDZ1A4pFPvCP9iIdDek3RN9nzKz257sudTfrhdkj0PAAAAEJt7A9x+0gg3Km+FAAAAAElFTkSuQmCC); }
+.app-icon--wifi { mask-image: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAABICAYAAABV7bNHAAAACXBIWXMAACE4AAAhOAFFljFgAAACOElEQVR4nO3ZsWsUQRTH8W9iYVQCKaP2p2I0KRLEgFjlnzCiqGUKRWw0BiFYiI0IVgmksIkkAYukEK5QSBHUJqhYaFSwUtRKCJxiDA9emkNu5869nZ3j94GBY+9m5u27ud15eyAiIiIiIiIiIiJR7QKOA+PAJDALPAaqwJq3qh+bAW4AZ4Bj3rcjDfiJPgN+An9bbNb3KXAdOEriDgA3gff/kZCs9s5X4X4SMgQsAb/bmJj69gtY9J9uaR3xxGw1eXLfgXVg1a89VX+97u81M5bNvQAcokT2ALeBWsAJfAEeAhPACNAbMH6vf3bC+34NmMdimQZ6iOxEwDXGVsE94CTQncOcNsaoj/kj4BplyS1cF3AlY9W8Ac62+Vu0sc8BbzNW02WPuTBzDQL66PuWPFZLqG7/Mj41iMtiLsThBneSO8Be4rG57za4g1rsURL0ARimPEZ8JUdJEF4e7Exq+48+yqfPY9uJ02IuVMVb2aUSp0gbduBjvuO1W/Ay8Nzbsh+b9s9E3xEXmZRLwBNgs4kaa9P7XOzUZPUA11ooPv/VvgFXgd10iNPARg6JqW9WA54iYV3ALeBPwMl+Bl4AK95e+rGsfjb2VNF1VhH1Ws2f25zPeBp4ELjgG75aGeqsIuq1+0B/C2NaIh/4GNHqrHYm6BUwmNMj3depJ6i+XpsH9pEfG+tRzDorlTqoojpLREQkFZUUN3wxNpb2F7NklCZWUohTggLoJxZAF2kREREREREREREhXdsTW3AzZIklOgAAAABJRU5ErkJggg==); }
 
-:root{color-scheme:light;--blue:#1677ff;--main:#0b83ef;--text:#242a36;--muted:#606a7d;--line:#e8eaef;--light:#e8f2ff;font:14px/1.45 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--text);background:#edf3fa}
+:root{color-scheme:light;--blue:#0080ff;--main:#0080ff;--pc-action:#3265ff;--pc-link:#3854ff;--pc-selected:#e4f1fd;--pc-app-preview-blue:#1a6aff;--text:#1f2329;--muted:#606a7d;--line:#e4e6eb;font:14px/1.45 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--text);background:#f2f4f7}
 *{box-sizing:border-box}
 body{margin:0}
 button,input{font:inherit;color:inherit}
@@ -140,42 +216,66 @@ button{cursor:pointer}
 button:disabled{cursor:default}
 button:focus-visible,input:focus-visible{outline:2px solid #1677ff;outline-offset:2px}
 [hidden]{display:none!important}
-.mast{height:48px;background:var(--main);color:white;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 20px}
-.mast-left,.mast-right{display:flex;align-items:center;gap:12px}
-.brand{font-size:17px;font-weight:700;white-space:nowrap}
-.brand-mark{display:inline-block;width:12px;height:12px;background:white;border-radius:7px 7px 2px 7px;margin-right:7px;vertical-align:1px}
-.mast-search{background:#0072d9;border-radius:5px;padding:5px 15px;color:#d4e9fc;min-width:195px}
-.mast-right .mode{border:1px solid #ecf6ff80;color:#fff;background:transparent;padding:4px 12px;border-radius:4px;white-space:nowrap}
-.mast-right .mode[aria-pressed=true]{background:#fff;color:#1665be;border-color:#fff}
-.prototype{font-size:12px;color:#e2f0ff;white-space:nowrap}
-.shell{height:calc(100dvh - 48px);display:grid;grid-template-columns:119px minmax(0,1fr);min-height:550px}
-.shell-side{background:white;border-right:1px solid var(--line);padding:14px 7px}
-.shell-side b{padding:0 6px;display:block;white-space:nowrap}
-.shell-item{display:block;margin-top:4px;padding:10px 10px;border-radius:4px;color:#222c3a;white-space:nowrap}
-.shell-item:first-of-type{margin-top:12px}
-.shell-item.active{color:var(--blue);background:#e5f2ff;font-weight:600}
-.shell-item i{display:inline-block;width:19px;font-style:normal;color:inherit}
-.workbench{display:flex;flex-direction:column;min-width:0;min-height:0;padding:10px 14px 13px}
-.work-tabs{height:31px;display:flex;align-items:center;gap:5px;margin-bottom:8px;font-size:13px}
-.work-tabs span{padding:5px 11px;border-radius:4px;background:white;color:#606777}
-.work-tabs span:first-child{color:white;background:var(--blue)}
-.workspace{flex:1;display:flex;flex-direction:column;min-height:0;background:white;overflow:hidden;border-radius:6px}
-.toolbar{min-height:45px;flex:none;display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:7px 13px;border-bottom:1px solid var(--line)}
+.pc-symbol{width:16px;height:16px;vertical-align:middle;display:inline-block;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.mast{height:48px;background:var(--main);color:white;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 16px}
+.mast-left,.mast-right,.mast-tools{display:flex;align-items:center;gap:12px}
+.brand{display:flex;align-items:flex-end;position:relative;width:69px;height:28px;padding-left:24px;font-size:14px;font-weight:750;line-height:17px;white-space:nowrap;letter-spacing:-.04em}
+.brand:before{position:absolute;left:0;bottom:2px;width:43px;height:23px;content:"";border-left:8px solid white;border-top:2px solid white;border-radius:42px 43px 0 0;transform:skewX(-15deg)}
+.brand span{position:relative}
+.mast-divider{width:1px;height:14px;background:#ffffff40}
+.mast-grid{width:15px;height:15px;background:radial-gradient(circle at 1.5px 1.5px,white 1.35px,transparent 1.6px) 0 0/5.5px 5.5px}
+.mast-search{border:0;border-radius:4px;background:#006ed637;display:flex;align-items:center;gap:9px;width:196px;height:28px;padding:4px 10px;color:#b4daff;white-space:nowrap}
+.mast-search .pc-symbol{color:white;width:15px;height:15px}
+.mast-tools{gap:18px}
+.mast-tools .pc-symbol{width:15px;height:15px}
+.mast-org{display:flex;gap:6px;align-items:center;white-space:nowrap;font-weight:550}
+.mast-profile{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.mast-avatar{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#ffffff30}
+.mast-avatar .pc-symbol{width:14px;height:14px}
+.mast-profile small{color:#d6ebff;font-size:11px}
+.shell{height:calc(100dvh - 48px);display:grid;grid-template-columns:120px minmax(0,1fr);min-height:550px}
+.shell-side{position:relative;background:white;border-right:1px solid var(--line);padding:16px 8px 41px}
+.shell-side b{padding:1px 5px;display:block;white-space:nowrap;font-size:15px}
+.shell-item{display:flex;align-items:center;gap:9px;height:44px;padding:0 8px;border-radius:4px;color:#171f30;white-space:nowrap}
+.shell-item:first-of-type{margin-top:8px}
+.shell-item.active{color:var(--blue);background:var(--pc-selected);font-weight:600}
+.shell-fold{position:absolute;bottom:11px;left:8px;right:8px;border-top:1px solid var(--line);padding:8px 7px 0;color:#66768e}
+.workbench{display:flex;flex-direction:column;min-width:0;min-height:0;padding:12px 15px 15px;background:linear-gradient(164deg,#e8f3fb 0%,#f3f6fa 38%,#f2f4f7 84%),#f2f4f7;position:relative;isolation:isolate}
+.workbench::before{content:"";position:absolute;z-index:-1;pointer-events:none;inset:0 0 auto;height:164px;background:linear-gradient(115deg,#ebf5fc34,#98c6ee8c 59%,#c0e0f6 87%),linear-gradient(72deg,transparent 56%,#fff8 56.4%,transparent 57%,transparent 76%,#fff9 76.4%,transparent 78%);mask-image:linear-gradient(#000 3%,transparent 97%)}
+.work-tabs{height:28px;display:flex;align-items:stretch;gap:4px;margin-bottom:12px;font-size:14px;min-width:0}
+.work-tab{padding:3px 8px;border-radius:4px;background:white;color:#434b59;display:inline-flex;align-items:center;gap:5px;font-weight:550;white-space:nowrap}
+.work-tab .pc-symbol{width:13px;height:13px;color:#72839b}
+.work-tab[aria-current="page"]{color:white;background:var(--blue)}
+.work-tab[aria-current="page"] .pc-symbol{color:white}
+.review-nav{margin-inline-start:auto;display:flex;align-items:center;gap:3px;background:white;border-radius:4px;padding:2px 3px 2px 7px;white-space:nowrap}
+#pc-switch-anchor{display:none}
+.review-nav .mode{padding:2px 7px;border:0;border-radius:3px;color:#49566b;background:white;font-size:12px;line-height:20px}
+.review-nav .mode[aria-pressed=true]{color:var(--pc-action);background:#e7f0ff;font-weight:600}
+.prototype{font-size:11px;color:#5d6c83;white-space:nowrap;padding-right:5px}
+.workspace{flex:1;display:flex;flex-direction:column;min-height:0;background:white;overflow:hidden;border-radius:4px}
+.toolbar{min-height:52px;flex:none;display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:7px 13px;border-bottom:1px solid var(--line)}
 .toolbar .draft-state{margin-right:auto;color:var(--muted);font-size:12px}
 .toolbar .draft-state:empty{display:none}
-.action{border:1px solid #d9dfe9;border-radius:4px;background:white;padding:5px 12px;min-height:30px;white-space:nowrap}
-.action.light{border-color:#e6efff;background:#e9f2ff;color:#2464c3}
-.action.primary{border-color:var(--blue);background:var(--blue);color:white}
+.action{border:1px solid #dce1e9;border-radius:4px;background:white;padding:3px 14px;min-height:28px;white-space:nowrap}
+.action.light{border-color:#e7efff;background:#e7efff;color:var(--pc-action)}
+.action.primary{border-color:var(--pc-action);background:var(--pc-action);color:white}
 .action.danger{background:#fff;color:#cb3434;border-color:#f5baba}
 .action:hover:not(:disabled){border-color:#4f95fa}
-.work-columns{display:grid;grid-template-columns:clamp(92px,9vw,130px) minmax(370px,1fr) minmax(350px,33%);flex:1;min-height:0}
-.work-columns.form-open{grid-template-columns:clamp(92px,9vw,130px) minmax(370px,1fr) minmax(490px,46%)}
-.pages{padding:9px 5px;border-right:1px solid var(--line);background:#fff}
-.pages span{display:block;padding:9px 13px;margin-bottom:2px;border-radius:5px}
-.pages .active{color:#1d66c8;background:#eaf4ff}
-#pc-preview{min-width:0;min-height:0;display:flex;align-items:flex-start;justify-content:center;padding:22px 12px 12px;background:#f4f5f7;overflow:auto}
+.work-columns{display:grid;grid-template-columns:clamp(92px,9vw,130px) minmax(320px,1fr) minmax(330px,30%);flex:1;min-height:0}
+.work-columns.form-open{grid-template-columns:clamp(92px,9vw,130px) minmax(320px,1fr) minmax(425px,45%)}
+.pages{padding:5px 5px;border-right:1px solid var(--line);background:#fff}
+.pages span{display:block;padding:9px 12px;margin-bottom:1px;border-radius:7px}
+.pages .active{color:var(--blue);background:var(--pc-selected)}
+#pc-preview{min-width:0;min-height:0;display:flex;align-items:flex-start;justify-content:center;padding:36px 12px 12px;background:#f7f8fa;overflow:auto}
+#pc-preview .app-phone{width:min(100%,clamp(300px,24.82vw,375px))}
+#pc-preview .app-phone--pc{--pc-app-preview-blue:#1a6aff}
+#pc-preview .app-topbar .app-store{margin-left:auto;margin-right:0;font-weight:400}
+#pc-preview .app-search{color:#d7e9ff}
+#pc-preview .app-topbar-shortcut{min-width:36px;white-space:nowrap;color:#e2edff}
 #pc-panel{border-left:1px solid var(--line);min-width:0;overflow:auto;scrollbar-gutter:stable;background:#fff;scroll-padding:8px}
-.panel-title{position:sticky;top:0;z-index:1;background:white;height:44px;padding:11px 16px;border-bottom:1px solid var(--line);font-weight:600}
+.panel-title{position:sticky;top:0;z-index:1;background:white;height:46px;padding:11px 16px;border-bottom:1px solid var(--line);font-weight:650;font-size:15px}
+.panel-title.editor-title{padding-left:18px}
+.editor-title::before{content:"";position:absolute;top:14px;left:8px;width:4px;height:18px;background:var(--pc-action)}
 .panel-body{padding:12px 16px 20px}
 .panel-section-title{font-size:14px;font-weight:650;margin:0 0 5px}
 .panel-section-title.with-note{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
@@ -184,20 +284,22 @@ button:focus-visible,input:focus-visible{outline:2px solid #1677ff;outline-offse
 .topic-row:hover,.related-row:hover,.label-row:hover{background:#f5f8fe}
 .topic-row.is-dragging,.related-row.is-dragging,.label-row.is-dragging{box-shadow:inset 0 2px #1677ff}
 .icon-btn,.topic-name{background:none;border:0;border-radius:4px;padding:3px 2px}
-.icon-btn{color:#657386;width:24px;min-width:24px}
+.icon-btn{color:#657386;width:22px;min-width:22px}
 .icon-btn:disabled{opacity:.38}
-.drag-handle{cursor:grab;color:#424957;font-size:17px;line-height:1}
+.drag-handle{cursor:grab;color:#1f2329;display:grid;place-items:center;height:24px;line-height:1}
+.drag-handle .pc-symbol{width:12px;height:14px;stroke:none;fill:currentColor}
 .topic-name{display:inline-flex;align-items:center;gap:3px;text-align:left;font-weight:500;min-width:0}
-.topic-name:enabled,.text-btn{color:#2469d0}
+.topic-name:enabled,.text-btn{color:var(--pc-link)}
 .topic-name:enabled:hover,.text-btn:hover{text-decoration:underline}
 .topic-name:disabled{opacity:1}
 .topic-note{flex:1;color:#6b7688;font-size:12px;white-space:nowrap}
 .row-spacer{flex:1}
-.topic-row,.label-row{padding-right:clamp(16px,4vw,56px)}
-.switch{border:0;border-radius:18px;background:#c8cdd5;position:relative;width:37px;height:20px;min-width:37px}
-.switch::after{content:"";width:16px;height:16px;border-radius:50%;background:white;position:absolute;left:2px;top:2px;box-shadow:0 1px 3px #0002;transition:transform .15s}
-.switch[aria-checked=true]{background:var(--blue)}
-.switch[aria-checked=true]::after{transform:translateX(17px)}
+.topic-row,.label-row{padding-right:clamp(26px,6.5vw,100px)}
+.switch{border:0;border-radius:18px;background:#c6cbd3;position:relative;width:44px;height:22px;min-width:44px}
+.switch::after{content:"";width:18px;height:18px;border-radius:50%;background:white;position:absolute;left:2px;top:2px;box-shadow:0 2px 3px #12241822;transition:transform .15s}
+.switch[aria-checked=true]{background:#1677ff}
+.switch[aria-checked=true]::after{transform:translateX(22px)}
+.switch:disabled{opacity:.65}
 #label-panel{border-top:1px solid var(--line);margin-top:11px;padding-top:14px}
 .label-limit{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin:10px 0 7px}
 .label-limit input{width:55px;height:29px;border:1px solid #dfe4ed;border-radius:4px;padding:2px 8px}
@@ -205,17 +307,36 @@ button:focus-visible,input:focus-visible{outline:2px solid #1677ff;outline-offse
 .field{margin:1px 0 15px}
 .field label,.field-title{display:block;font-weight:550;margin:0 0 6px}
 .required{color:#df4545;margin-right:3px}
-.field input{width:min(100%,250px);padding:5px 8px;border:1px solid #dfe4ec;border-radius:4px}
-.icon-picker{height:59px;width:65px;display:grid;place-items:center;gap:0;padding:3px;border:1px dashed #d6deeb;border-radius:4px;background:#f6f8fc;color:#68758a;font-size:11px}
-.icon-picker strong{display:block;font-size:22px;line-height:1.15}
+.field input{width:min(100%,180px);height:28px;padding:3px 8px;border:1px solid #dfe4ec;border-radius:4px;background:white}
+.field input:disabled{background:#f6f7f9}
+.icon-upload{display:flex;align-items:center;gap:8px}
+.icon-picker,.icon-preview{height:68px;width:68px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;padding:3px;border:1px solid #dce0e7;border-radius:4px;background:#f1f2f5;color:#76839a;font-size:11px}
+.icon-picker .pc-symbol{width:18px;height:18px;color:#a2adbd}
+.icon-preview{position:relative;background:#f7f8fa;gap:0}
+.icon-preview .pc-topic-badge{width:42px;height:42px;border-radius:6px}
+.icon-delete{position:absolute;right:0;top:0;width:19px;height:18px;padding:0;border:0;background:#252d3b66;color:white;border-radius:0 3px 0 3px}
+.icon-delete .pc-symbol{width:12px;height:12px}
 .field-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
 .field-head .field-title{margin:0}
 .related-list{border:1px solid var(--line);border-radius:4px;padding:3px 6px}
 .related-list .empty{padding:17px 10px;text-align:center;color:var(--muted);font-size:13px}
 .related-row{border-radius:2px;border-bottom:1px solid #f2f3f5}
 .related-row:last-child{border:0}
-.leaf-icon{width:26px;text-align:center}
-.text-btn{color:#2469d0;border:0;background:none;padding:4px 8px}
+.leaf-icon{width:23px;display:grid;place-items:center}
+.pc-topic-badge{width:17px;height:17px;border-radius:3px;display:inline-grid;place-items:center;color:white;background:#5587bf;flex:none}
+.pc-topic-badge i{width:65%;height:65%}
+.pc-topic-badge.app-badge--fire{background:#f63742}
+.pc-topic-badge.app-badge--tag{background:#9748ec}
+.pc-topic-badge.app-badge--basket{background:#fa831d}
+.pc-topic-badge.app-badge--gift{background:#de603d}
+.pc-topic-badge.app-badge--celebration{background:#ed4e55}
+.pc-topic-badge.app-badge--spark{background:#0bb659}
+.pc-topic-badge.app-badge--cookie{background:#bd7641}
+.text-btn{color:var(--pc-link);border:0;background:none;padding:4px 8px}
+.legacy-table{width:100%;border-collapse:collapse;text-align:left;font-size:13px}
+.legacy-table th,.legacy-table td{border:1px solid var(--line);padding:6px 8px}
+.legacy-table th{background:#f6f7f9;font-weight:600}
+.legacy-table .empty{padding:16px;text-align:center;color:var(--muted)}
 .editor-end{margin-top:13px}
 .editor-error{min-height:20px;color:#cf3434;margin:4px 0 0;font-size:12px}
 dialog{border:1px solid var(--line);border-radius:7px;padding:0;box-shadow:0 15px 50px #142b4450;width:min(480px,calc(100vw - 28px))}
@@ -229,23 +350,45 @@ dialog::backdrop{background:#23334860}
 .choice input{accent-color:var(--blue)}
 .icons{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
 .icons button{display:grid;gap:3px;place-items:center;background:#f4f7fd;border:1px solid #e1e8f1;border-radius:5px;padding:7px 4px}
-.icons strong{font-size:23px;font-weight:400}
-#app-standalone{min-height:calc(100dvh - 48px);background:#eef2f7;padding:12px 8px;display:flex;justify-content:center;align-items:flex-start}
+.icons .pc-topic-badge{width:27px;height:27px;border-radius:5px}
+#app-standalone{min-height:calc(100dvh - 43px);background:#f3f4f7;padding:12px 8px;display:flex;justify-content:center;align-items:flex-start}
+body.app-mode .mast,body.app-mode .mast-left,body.app-mode .mast-tools,body.app-mode .mast-org,body.app-mode .mast-profile{display:none}
+#demo-switch.app-switch{margin:0;height:43px;justify-content:center;border-bottom:1px solid var(--line);border-radius:0;background:white}
 #demo-toast{position:fixed;top:59px;left:50%;transform:translateX(-50%);z-index:4;background:#fff;color:#244268;border:1px solid #d8e8fd;box-shadow:0 3px 14px #16427821;padding:7px 14px;border-radius:6px}
 @media(min-width:841px){#pc-preview .app-phone{min-height:min(468px,100%);max-height:100%}}
-@media(max-width:1140px){.shell{grid-template-columns:91px minmax(0,1fr)}.shell-side b{font-size:12px}.work-columns{grid-template-columns:83px minmax(290px,1fr) minmax(308px,37%)}.work-columns.form-open{grid-template-columns:83px minmax(290px,1fr) minmax(334px,43%)}}
-@media(max-width:840px){.shell{height:auto;min-height:calc(100dvh - 48px);display:block}.shell-side,.mast-search,.shell .pages{display:none}.workbench{padding:7px}.work-columns,.work-columns.form-open{grid-template-columns:minmax(0,1fr)}#pc-panel{grid-row:1;border:0;max-height:630px;border-bottom:1px solid var(--line)}#pc-preview{padding:15px 7px}.toolbar{position:sticky;top:0;z-index:2}.mast{padding:0 8px}.mast-left,.mast-right{gap:6px}.prototype{display:none}.toolbar .draft-state{font-size:10px}.action{padding-inline:8px}}
+@media(max-width:1140px){.shell{grid-template-columns:96px minmax(0,1fr)}.shell-side b{font-size:12px}.work-columns{grid-template-columns:83px minmax(280px,1fr) minmax(300px,37%)}.work-columns.form-open{grid-template-columns:83px minmax(280px,1fr) minmax(330px,43%)}.mast-tools{gap:12px}.ghost-tab:last-of-type{display:none}}
+@media(max-width:920px){.ghost-tab:nth-of-type(n+4),.mast-tools{display:none}}
+@media(max-width:840px){.shell{height:auto;min-height:calc(100dvh - 48px);display:block}.shell-side,.shell .pages{display:none}.workbench{padding:7px}.work-columns,.work-columns.form-open{grid-template-columns:minmax(0,1fr)}#pc-panel{grid-row:1;border:0;max-height:630px;border-bottom:1px solid var(--line)}#pc-preview{padding:15px 7px}.toolbar{position:sticky;top:0;z-index:2;min-height:45px}.mast{padding:0 10px}.mast-left,.mast-right{gap:7px}.prototype,.ghost-tab{display:none}.toolbar .draft-state{font-size:10px}.action{padding-inline:8px}}
+@media(max-width:520px){.mast-search,.mast-divider,.mast-org{display:none}.topic-row,.label-row{padding-right:24px}}
 </style>
 </head>
 <body>
-<header class="mast">
-  <div class="mast-left"><span class="brand"><i class="brand-mark" aria-hidden="true"></i>ERP 连锁管理</span><span class="mast-search">⌕　可搜索全局菜单</span></div>
-  <div class="mast-right"><span class="prototype">交互原型 · 演示数据</span><button class="mode" id="mode-pc" aria-pressed="true">PC 配置</button><button class="mode" id="mode-app" aria-pressed="false">APP 展示</button></div>
+<header class="mast" id="desktop-mast">
+  <div class="mast-left"><span class="brand"><span>新零帮</span></span><i class="mast-divider" aria-hidden="true"></i><i class="mast-grid" aria-hidden="true"></i><span class="mast-search"><span data-pc-icon="search"></span>可搜索全局菜单</span></div>
+  <div class="mast-right">
+    <span class="mast-tools" aria-hidden="true"><span data-pc-icon="user"></span><span data-pc-icon="apps"></span><span data-pc-icon="download"></span><span data-pc-icon="layout"></span></span>
+    <i class="mast-divider" aria-hidden="true"></i><span class="mast-org"><span data-pc-icon="store"></span>示例管理中心<span data-pc-icon="down"></span></span>
+    <i class="mast-divider" aria-hidden="true"></i><span class="mast-profile"><span class="mast-avatar" data-pc-icon="user"></span><span>演示账号<br><small>配送运营</small></span><span data-pc-icon="down"></span></span>
+  </div>
 </header>
+<div id="app-switch-slot"></div>
 <div class="shell" id="pc-shell">
-  <aside class="shell-side" aria-label="ERP 模块"><b>ERP连锁管理</b><span class="shell-item"><i>◈</i>看板</span><span class="shell-item"><i>▤</i>档案</span><span class="shell-item active"><i>▣</i>配送</span><span class="shell-item"><i>▧</i>采购</span><span class="shell-item"><i>▥</i>库存</span><span class="shell-item"><i>◇</i>零售</span><span class="shell-item"><i>▦</i>数据</span><span class="shell-item"><i>▱</i>价格</span></aside>
+  <aside class="shell-side" aria-label="ERP 模块">
+    <b>ERP连锁管理</b>
+    <span class="shell-item"><span data-pc-icon="dashboard"></span>看板</span><span class="shell-item"><span data-pc-icon="archive"></span>档案</span><span class="shell-item active" aria-current="true"><span data-pc-icon="truck"></span>配送</span><span class="shell-item"><span data-pc-icon="cart"></span>采购</span><span class="shell-item"><span data-pc-icon="warehouse"></span>库存</span><span class="shell-item"><span data-pc-icon="basket"></span>零售</span><span class="shell-item"><span data-pc-icon="chart"></span>数据</span><span class="shell-item"><span data-pc-icon="price"></span>价格</span>
+    <span class="shell-fold" data-pc-icon="fold"></span>
+  </aside>
   <main class="workbench">
-    <nav class="work-tabs" aria-label="当前页面"><span>补货装修</span></nav>
+    <nav class="work-tabs" aria-label="当前页面">
+      <span class="work-tab" aria-current="page">补货装修<span data-pc-icon="close"></span></span>
+      <span class="work-tab ghost-tab" aria-hidden="true">门店订单<span data-pc-icon="close"></span></span>
+      <span class="work-tab ghost-tab" aria-hidden="true">门店订单配置<span data-pc-icon="close"></span></span>
+      <span class="work-tab ghost-tab" aria-hidden="true">商品订购属性<span data-pc-icon="close"></span></span>
+      <span class="work-tab ghost-tab" aria-hidden="true">配送组织设置<span data-pc-icon="close"></span></span>
+      <span class="work-tab ghost-tab" aria-hidden="true">门店补货单<span data-pc-icon="close"></span></span>
+      <span id="pc-switch-anchor"></span>
+      <div class="review-nav" id="demo-switch" aria-label="原型端侧切换"><span class="prototype">演示数据</span><button class="mode" id="mode-pc" aria-pressed="true">PC 配置</button><button class="mode" id="mode-app" aria-pressed="false">APP 展示</button></div>
+    </nav>
     <section class="workspace" aria-label="补货装修">
       <div class="toolbar" id="toolbar"></div>
       <div class="work-columns" id="work-columns">
@@ -262,47 +405,61 @@ dialog::backdrop{background:#23334860}
 <script>
 "use strict";
 const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
-function renderApp(host, config, state, onSelect) {
+function topicBadge(icon, name, cssClass = 'app-topic-icon') {
+  const preset = {
+    '🎁': 'gift', '🎉': 'celebration', '🛒': 'cart', '🏷️': 'tag', '🏷': 'tag',
+    '🔥': 'fire', '✨': 'spark', '🍪': 'cookie', '⭐': 'star', '🧺': 'basket', '🧧': 'gift',
+    gift: 'gift', celebration: 'celebration', cart: 'cart', display: 'tag', tag: 'tag',
+    fire: 'fire', hot: 'fire', spark: 'spark', new: 'spark', cookie: 'cookie', star: 'star',
+    basket: 'basket', redpacket: 'gift', '端': 'tag', '地': 'basket'
+  };
+  const fallback = { '端堆商品': 'tag', '端架商品': 'tag', '地堆商品': 'basket' };
+  const style = Object.hasOwn(preset, icon) ? preset[icon] : (Object.hasOwn(fallback, name) ? fallback[name] : 'tag');
+  return `<span class="app-topic-icon app-badge--${style}${cssClass === 'app-topic-icon' ? '' : ` ${escapeHtml(cssClass)}`}" aria-hidden="true"><i></i></span>`;
+}
+
+function renderApp(host, config, state, onSelect, variant = 'app') {
+  const pcPreview = variant === 'pc';
   const productsByLeaf = {
     required: [
-      ['黄油曲奇 180g', '曲奇', 'DEMO-001', '180g × 12盒', '58.00', '盒', 'butter', ['必卖', '新品']],
-      ['海盐苏打饼干 120g', '苏打', 'DEMO-002', '120g × 16盒', '37.50', '盒', 'green', ['必卖', '拆零']]
+      ['黄油曲奇 180g', 'DEMO-001', '180g × 12盒', '58.00', '盒', 'butter', ['必卖', '新品']],
+      ['海盐苏打饼干 120g', 'DEMO-002', '120g × 16盒', '37.50', '盒', 'green', ['必卖', '拆零']]
     ],
     shelf: [
-      ['山楂软糖 150g', '山楂', 'DEMO-011', '150g × 20袋', '49.00', '袋', 'rose', ['新品']],
-      ['芝麻薄脆 160g', '薄脆', 'DEMO-012', '160g × 16盒', '32.00', '盒', 'butter', ['拆零']]
+      ['山楂软糖 150g', 'DEMO-011', '150g × 20袋', '49.00', '袋', 'rose', ['新品']],
+      ['芝麻薄脆 160g', 'DEMO-012', '160g × 16盒', '32.00', '盒', 'butter', ['拆零']]
     ],
     stack: [
-      ['每日坚果 300g', '坚果', 'DEMO-021', '300g × 8盒', '78.00', '盒', 'cocoa', ['必卖']],
-      ['脆皮花生 250g', '花生', 'DEMO-022', '250g × 10袋', '44.00', '袋', 'green', ['新品']]
+      ['每日坚果 300g', 'DEMO-021', '300g × 8盒', '78.00', '盒', 'cocoa', ['必卖']],
+      ['脆皮花生 250g', 'DEMO-022', '250g × 10袋', '44.00', '袋', 'green', ['新品']]
     ],
     gift: [
-      ['果干礼袋 480g', '果干', 'DEMO-031', '480g × 6袋', '88.00', '袋', 'rose', ['新品', '满赠']],
-      ['什锦零食礼袋 520g', '什锦', 'DEMO-032', '520g × 6袋', '96.00', '袋', 'butter', ['满赠']]
+      ['果干礼袋 480g', 'DEMO-031', '480g × 6袋', '88.00', '袋', 'rose', ['新品', '满赠']],
+      ['什锦零食礼袋 520g', 'DEMO-032', '520g × 6袋', '96.00', '袋', 'butter', ['满赠']]
     ],
     event: [
-      ['麦芽脆心巧克力 108g', '脆心', 'DEMO-041', '108g × 16盒', '45.00', '盒', 'cocoa', ['特价', '满赠']],
-      ['酸奶果粒软糖 140g', '果糖', 'DEMO-042', '140g × 20袋', '36.00', '袋', 'rose', ['特价']]
+      ['麦芽脆心巧克力 108g', 'DEMO-041', '108g × 16盒', '45.00', '盒', 'cocoa', ['特价', '满赠']],
+      ['酸奶果粒软糖 140g', 'DEMO-042', '140g × 20袋', '36.00', '袋', 'rose', ['特价']]
     ],
     new7: [
-      ['燕麦牛乳薄脆 120g', '燕麦', 'DEMO-051', '120g × 16盒', '42.00', '盒', 'butter', ['新品']],
-      ['白桃茉莉茶 330mL', '白桃', 'DEMO-052', '330mL × 12瓶', '48.00', '瓶', 'rose', ['新品']]
+      ['燕麦牛乳薄脆 120g', 'DEMO-051', '120g × 16盒', '42.00', '盒', 'butter', ['新品']],
+      ['白桃茉莉茶 330mL', 'DEMO-052', '330mL × 12瓶', '48.00', '瓶', 'rose', ['新品']]
     ],
     new15: [
-      ['抹茶夹心威化 96g', '抹茶', 'DEMO-061', '96g × 16盒', '45.00', '盒', 'green', ['新品']],
-      ['焦糖米果 150g', '米果', 'DEMO-062', '150g × 12袋', '38.00', '袋', 'butter', ['新品']]
+      ['抹茶夹心威化 96g', 'DEMO-061', '96g × 16盒', '45.00', '盒', 'green', ['新品']],
+      ['焦糖米果 150g', 'DEMO-062', '150g × 12袋', '38.00', '袋', 'butter', ['新品']]
     ],
     new30: [
-      ['乌龙茶冻 180g', '茶冻', 'DEMO-071', '180g × 12杯', '35.00', '杯', 'green', ['新品']],
-      ['可可饼干棒 105g', '可可', 'DEMO-072', '105g × 16盒', '52.00', '盒', 'cocoa', ['新品']]
+      ['乌龙茶冻 180g', 'DEMO-071', '180g × 12杯', '35.00', '杯', 'green', ['新品']],
+      ['可可饼干棒 105g', 'DEMO-072', '105g × 16盒', '52.00', '盒', 'cocoa', ['新品']]
     ],
     sale: [
-      ['原味玉米片 160g', '玉米', 'DEMO-081', '160g × 15袋', '29.00', '袋', 'butter', ['特价']],
-      ['莓果燕麦棒 128g', '莓果', 'DEMO-082', '128g × 12盒', '39.00', '盒', 'rose', ['特价', '拆零']]
+      ['原味玉米片 160g', 'DEMO-081', '160g × 15袋', '29.00', '袋', 'butter', ['特价']],
+      ['莓果燕麦棒 128g', 'DEMO-082', '128g × 12盒', '39.00', '盒', 'rose', ['特价', '拆零']]
     ],
     generic: [
-      ['蜂蜜杏仁 120g', '杏仁', 'DEMO-091', '120g × 10袋', '52.00', '袋', 'butter', ['新品']],
-      ['芝麻米香酥 150g', '米酥', 'DEMO-092', '150g × 12盒', '38.00', '盒', 'green', ['拆零']]
+      ['蜂蜜杏仁 120g', 'DEMO-091', '120g × 10袋', '52.00', '袋', 'butter', ['新品']],
+      ['芝麻米香酥 150g', 'DEMO-092', '150g × 12盒', '38.00', '盒', 'green', ['拆零']]
     ]
   };
 
@@ -328,20 +485,16 @@ function renderApp(host, config, state, onSelect) {
   state.topicId = selectedTopic?.topic.id ?? null;
   state.leafId = selectedLeaf?.id ?? null;
 
-  function topicIcon(icon, name) {
-    return `<span class="app-topic-icon" aria-hidden="true">${escapeHtml(icon || name.slice(0, 1))}</span>`;
-  }
-
   const topicRows = visibleTopics.map(({ topic, children }, topicIndex) => {
     const selected = topic.id === state.topicId;
     const isGroup = children.length > 0;
     const childRows = selected ? children.map((leaf, leafIndex) => `
       <button type="button" class="app-leaf${leaf.id === state.leafId ? ' is-active' : ''}" data-app-topic="${topicIndex}" data-app-leaf="${leafIndex}" aria-current="${leaf.id === state.leafId ? 'true' : 'false'}">
-        ${topicIcon(leaf.icon, leaf.name)}<span>${escapeHtml(leaf.name)}</span>
+        ${topicBadge(leaf.icon, leaf.name)}<span>${escapeHtml(leaf.name)}</span>
       </button>`).join('') : '';
     return `<div class="app-topic-block">
       <button type="button" class="app-topic${selected ? ' is-active' : ''}" data-app-topic="${topicIndex}" ${isGroup ? `aria-expanded="${selected}"` : `aria-current="${selected}"`}>
-        ${topicIcon(topic.icon, topic.name)}<span class="app-topic-name">${escapeHtml(topic.name)}</span>${isGroup ? '<span class="app-chevron" aria-hidden="true"></span>' : ''}
+        ${topicBadge(topic.icon, topic.name)}<span class="app-topic-name">${escapeHtml(topic.name)}</span>${isGroup ? '<span class="app-chevron" aria-hidden="true"></span>' : ''}
       </button>
       ${childRows}
     </div>`;
@@ -354,54 +507,63 @@ function renderApp(host, config, state, onSelect) {
   const productRows = selectedLeaf ? sampleProducts(selectedLeaf.id) : [];
   const liveTags = config.tags.filter(tag => tag.enabled !== false);
   const limit = Math.max(0, Number(config.maxTags) || 0);
-  const productCards = productRows.length > 0 ? productRows.map(([name, pack, code, size, price, unit, color, labels], index) => {
+  function renderTag(tag) {
+    const styles = { '新品': 'new', '必卖': 'required', '拆零': 'split', '特价': 'discount', '满赠': 'gift' };
+    return `<span class="app-product-tag app-product-tag--${styles[tag.name] || 'neutral'}">${escapeHtml(tag.name)}</span>`;
+  }
+
+  const productCards = productRows.length > 0 ? productRows.map(([name, code, size, price, unit, color, labels], index) => {
     const tags = liveTags.filter(tag => labels.includes(tag.name)).slice(0, limit);
     return `<article class="app-product-card">
       <div class="app-product-main">
-        <div class="app-product-image app-color-${color}" aria-hidden="true"><span class="app-product-package">${pack}</span></div>
+        <div class="app-product-image app-color-${color}" aria-hidden="true"><span class="app-product-package"><i></i></span></div>
         <div class="app-product-description">
-          <div class="app-product-name">${name}</div>
-          ${tags.length ? `<div class="app-product-labels">${tags.map(tag => `<span>${escapeHtml(tag.name)}</span>`).join('')}</div>` : ''}
-          <div class="app-product-field">条码 ${code}</div>
-          <div class="app-product-field">规格 ${size}</div>
+          <div class="app-product-name">${tags.length === 1 ? renderTag(tags[0]) : ''}${name}</div>
+          ${tags.length > 1 ? `<div class="app-product-labels">${tags.map(renderTag).join('')}</div>` : ''}
+          <div class="app-product-field">条码：<span>${code}</span></div>
+          <div class="app-product-field">规格：<span>${size}</span></div>
           <div class="app-product-footer">
             <span class="app-product-price"><small>¥</small>${price}<small> / ${unit}</small></span>
-            <span class="app-product-qty" aria-hidden="true"><span>−</span><span>0</span><span>+</span></span>
+            <span class="app-product-qty" aria-hidden="true"><i class="app-qty-minus"></i><span>1</span><i class="app-qty-plus"></i></span>
           </div>
         </div>
       </div>
       <div class="app-product-inventory"><span>14日均销 <b>${index ? '4' : '6'}${unit}</b></span><span>库存 <b>${index ? '18' : '24'}${unit}</b></span><span>在途数量 <b>0${unit}</b></span><span>可用天数 <b>${index ? '4.5' : '4'}</b></span></div>
     </article>`;
-  }).join('') : '<div class="app-empty-products"><span aria-hidden="true">▤</span><p>暂无商品</p></div>';
+  }).join('') : '<div class="app-empty-products"><i class="app-icon app-icon--orders" aria-hidden="true"></i><p>暂无商品</p></div>';
 
   const priorList = host.querySelector('.app-topic-list');
   const railScroll = priorList?.scrollTop ?? 0;
-  host.innerHTML = `<div class="app-phone" aria-label="APP 门店订单">
-    <div class="app-status" aria-hidden="true"><span>9:41</span><span class="app-status-icons"><i></i><i></i><i></i><i></i><b></b></span></div>
-    <header class="app-topbar">
-      <span class="app-back-icon" aria-hidden="true"></span><strong>门店订单</strong><span class="app-store">示例门店<i></i></span>
-      <span class="app-topbar-shortcut" aria-hidden="true"><span class="app-reference-icon">↗</span>参考</span>
-      <span class="app-topbar-shortcut" aria-hidden="true"><span class="app-filter-icon">▽</span>过滤</span>
-    </header>
-    <div class="app-search" aria-hidden="true"><span class="app-magnifier"></span><span>商品名称/代码/条码/供应商</span><span class="app-scan">▣</span></div>
+  const shortcuts = `<span class="app-topbar-shortcut" aria-hidden="true"><span class="app-reference"><i class="app-icon app-icon--trend"></i>${pcPreview ? "" : "<b>补货</b>"}</span>${pcPreview ? "补货参考" : "参考"}</span>
+      <span class="app-topbar-shortcut" aria-hidden="true"><i class="app-icon app-icon--filter"></i>${pcPreview ? "过滤商品" : "过滤"}</span>`;
+  host.innerHTML = `<div class="app-phone${pcPreview ? ' app-phone--pc' : ''}" aria-label="APP 门店订单">
+    <div class="app-status" aria-hidden="true"><span>9:41</span><span class="app-status-icons"><i class="app-icon app-icon--signal"></i><i class="app-icon app-icon--wifi"></i><i class="app-icon app-icon--battery"></i></span></div>
+    <header class="app-topbar"><i class="app-icon app-icon--back" aria-hidden="true"></i><strong>门店订单</strong><span class="app-store">示例门店<i></i></span>${pcPreview ? '' : shortcuts}</header>
+    <div class="app-search-row" aria-hidden="true">
+      <div class="app-search"><i class="app-icon app-icon--search"></i><span>商品名称/代码/条码/供应商</span><i class="app-icon app-icon--scan"></i></div>${pcPreview ? shortcuts : ''}
+    </div>
     <div class="app-category-rail" aria-label="一级分类">
-      <span class="app-category is-active" aria-current="true"><b class="app-color-rose">礼</b>活动专区</span>
-      <span class="app-category"><b class="app-color-butter">脆</b>散称零食</span>
-      <span class="app-category"><b class="app-color-cocoa">巧</b>糖果巧克力</span>
-      <span class="app-category"><b class="app-color-green">果</b>坚果炒货</span>
-      <span class="app-category"><b class="app-color-apricot">茶</b>冲饮</span>
+      <div class="app-category-tiles">
+        <span class="app-category is-active" aria-current="true"><i class="app-category-art app-color-butter" aria-hidden="true"><b></b></i>活动专区</span>
+        <span class="app-category"><i class="app-category-art app-color-apricot" aria-hidden="true"><b></b></i>散称价格带</span>
+        <span class="app-category"><i class="app-category-art app-color-cocoa" aria-hidden="true"><b></b></i>糖果巧克力</span>
+        <span class="app-category"><i class="app-category-art app-color-green" aria-hidden="true"><b></b></i>坚果炒货</span>
+        <span class="app-category"><i class="app-category-art app-color-rose" aria-hidden="true"><b></b></i>冲饮</span>
+        <span class="app-category"><i class="app-category-art app-color-milk" aria-hidden="true"><b></b></i>常温乳品</span>
+      </div><i class="app-categories-menu" aria-hidden="true"></i>
     </div>
     <div class="app-body">
       <nav class="app-topic-list" aria-label="活动专区分类">${topicRows}</nav>
       <section class="app-products" aria-label="${escapeHtml(selectedLeaf?.name || '商品列表')}">
-        ${selectedLeaf ? '<div class="app-product-sort" aria-hidden="true"><span>销量<i>↕</i></span><span>门店库存<i>↕</i></span><span>上架时间<i>↕</i></span></div>' : ''}
+        ${selectedLeaf ? `<div class="app-product-sort" aria-hidden="true"><span>销量<i></i></span>${pcPreview ? "<span>价格<i></i></span>" : ""}<span>门店库存<i></i></span><span>上架时间<i></i></span></div>` : ""}
         ${productCards}
       </section>
     </div>
     <div class="app-bottom" aria-hidden="true">
+      ${pcPreview ? '<span><i class="app-home-icon"></i>首页</span>' : ''}
       <span class="is-active"><i class="app-category-icon"><b></b><b></b><b></b><b></b></i>分类</span>
-      <span><i class="app-cart-icon"></i>采购车</span>
-      <span><i class="app-orders-icon"></i>订单</span>
+      <span><i class="app-cart-icon"></i>${pcPreview ? '购物车' : '采购车'}</span>
+      <span><i class="app-icon app-icon--orders"></i>订单</span>
     </div>
     <div class="app-gesture" aria-hidden="true"><i></i></div>
   </div>`;
@@ -425,6 +587,31 @@ function renderApp(host, config, state, onSelect) {
   };
 }
 
+const pcSymbols = {
+  search:'<circle cx="9.5" cy="9.5" r="6.5"/><path d="m14.5 14.5 5 5"/>',
+  close:'<path d="m5 5 14 14M19 5 5 19"/>',
+  down:'<path d="m6 9 6 6 6-6"/>',
+  user:'<circle cx="12" cy="7.5" r="3"/><path d="M5.5 19v-2a6.5 6.5 0 0 1 13 0v2"/>',
+  apps:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><path d="m14 6 2 2 5-5"/>',
+  layout:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 4v16M8 11h13"/>',
+  store:'<path d="m3 9 2-5h14l2 5v2a2 2 0 0 1-4 0 2 2 0 0 1-5 0 2 2 0 0 1-5 0 2 2 0 0 1-4 0V9h18M5 13v7h14v-7M10 20v-5h4v5"/>',
+  download:'<path d="M12 3v12m-4-4 4 4 4-4M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/>',
+  dashboard:'<rect x="3.5" y="4" width="17" height="14" rx="1"/><path d="m6.5 14 4-4 3 2 4-4M14 8h3.5v3.5M8 18l-1.3 2M16 18l1.3 2"/>',
+  archive:'<path d="M5 5h14M4 9h16M5 13h3l2 2h4l2-2h3l1 7H4z"/>',
+  truck:'<path d="M2.5 6h12v12h-1M17 18h3.5v-5l-3-4h-3M2.5 6v12H5"/><circle cx="7.5" cy="18" r="2.5"/><circle cx="16" cy="18" r="2.5"/>',
+  cart:'<path d="M2.5 4.5h3l2 11h10l3-8.5H7"/><circle cx="9" cy="19.5" r="1"/><circle cx="17.5" cy="19.5" r="1"/>',
+  warehouse:'<path d="M3.5 8 12 4l8.5 4v12H3.5zM7 20V11h10v9M7 14h10M7 17h10"/>',
+  basket:'<path d="M3 9h18l-2.5 11h-13L3 9zm2 0 4-5m10 5-4-5M9 13v3m6-3v3"/>',
+  chart:'<rect x="3" y="4" width="18" height="14" rx="1"/><path d="M7.5 14v-3m4.5 3V7m4.5 7V9M8 21l2-3m6 3-2-3"/>',
+  price:'<path d="M7 5H4v16h16V5h-3M8 3h8v4H8zM10 10l2 3 2-3m-2 3v5m-3-5h6m-6 2.5h6"/>',
+  fold:'<path d="M4 5h16M10 9h10M10 14h10M4 19h16m2-10-3 2.5L6 14"/>',
+  grip:'<path d="M5 3h4v4H5zm10 0h4v4h-4zM5 10h4v4H5zm10 0h4v4h-4zM5 17h4v4H5zm10 0h4v4h-4z"/>',
+  add:'<path d="M12 4v16M4 12h16"/>'
+};
+const pcIcon = name => `<svg class="pc-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${pcSymbols[name]}</svg>`;
+document.querySelectorAll("[data-pc-icon]").forEach(node=>{
+  node.innerHTML=pcIcon(node.dataset.pcIcon);
+});
 const icons = [["礼盒","🎁"],["庆典","🎉"],["购物","🛒"],["展示","🏷️"],["热卖","🔥"],["新品","✨"],["零食","🍪"],["推荐","⭐"]];
 const makeLeaf = (id,name,icon,home="") => ({id,name,icon,home,enabled:true});
 const makeRoot = leaf => ({id:leaf.id,name:leaf.name,icon:leaf.icon,enabled:leaf.enabled,leafId:leaf.id,children:[]});
@@ -451,7 +638,7 @@ try {
 } catch {}
 let draft = copy(published);
 let editor = null;
-let editMode = true;
+let editMode = false;
 let mode = "pc";
 let toastTimer;
 let dragging = null;
@@ -478,7 +665,8 @@ function tell(message) {
 }
 
 function handle(type,id,name) {
-  return editMode ? `<button type="button" class="icon-btn drag-handle" aria-label="移动 ${attr(name)}" aria-keyshortcuts="ArrowUp ArrowDown" title="按住拖动排序" draggable="true" data-sort="${type}" data-id="${attr(id)}">⠿</button>` : "";
+  const grip=pcIcon("grip");
+  return editMode ? `<button type="button" class="icon-btn drag-handle" aria-label="移动 ${attr(name)}" aria-keyshortcuts="ArrowUp ArrowDown" title="按住拖动排序" draggable="true" data-sort="${type}" data-id="${attr(id)}">${grip}</button>` : `<span class="icon-btn drag-handle" aria-hidden="true" style="cursor:default;opacity:.65">${grip}</span>`;
 }
 function toggle(type,id,name,enabled) {
   const subject = { tags: "标签", topics: "专题", children: "三级分类" }[type];
@@ -515,19 +703,22 @@ function renderEditor() {
     if (!leaf) return "";
     return `<div class="related-row" data-row-sort="children" data-row-id="${attr(id)}" data-child-id="${attr(id)}">
       ${handle("children",id,leaf.name)}
-      <span class="leaf-icon">${escapeHtml(leaf.icon)}</span><span>${escapeHtml(leaf.name)}</span><span class="row-spacer"></span>
+      <span class="leaf-icon">${topicBadge(leaf.icon,leaf.name,"pc-topic-badge")}</span><span>${escapeHtml(leaf.name)}</span><span class="row-spacer"></span>
       ${toggle("children",id,leaf.name,editor.childEnabled[id] ?? leaf.enabled)}
       ${editor.fixed?"":`<button type="button" class="text-btn" data-remove-child="${attr(id)}" aria-label="移出 ${attr(leaf.name)}">移出</button>`}
     </div>`;
   }).join("");
   const editorFields = `<div class="field"><label for="group-name"><span class="required">*</span>专题名称</label><input id="group-name" maxlength="4" required value="${attr(editor.name)}" placeholder="请输入，最多4字"${editor.fixed?" disabled":""}></div>
-    <div class="field"><span class="field-title"><span class="required">*</span>左侧图标</span><button type="button" class="icon-picker" data-action="icon" aria-label="选择左侧图标"><strong>${escapeHtml(editor.icon || "＋")}</strong><span>点击选择</span></button></div>`;
-  return `<div class="panel-title">${title}</div><div class="panel-body" id="topic-editor">
+    <div class="field"><span class="field-title"><span class="required">*</span>左侧图标</span><div class="icon-upload">
+      <button type="button" class="icon-picker" data-action="icon" aria-label="选择左侧图标">${pcIcon("add")}<span>点击选择</span></button>
+      ${editor.icon ? `<div class="icon-preview">${topicBadge(editor.icon,editor.name,"pc-topic-badge")}<button type="button" class="icon-delete" data-action="remove-icon" aria-label="移除图标">${pcIcon("close")}</button></div>` : ""}
+    </div></div>`;
+  return `<div class="panel-title editor-title">${title}</div><div class="panel-body" id="topic-editor">
     ${editorFields}
     ${group?`<section class="field"><div class="field-head"><h2 class="panel-section-title">三级分类</h2>${action("关联三级分类","associate")}</div>
       <p class="note section-help">选入后从原位置移到本分组，拖动调整展示顺序。</p>
       <div class="related-list" id="related-list">${children||'<div class="empty">暂无三级分类</div>'}</div>
-    </section>`:`<section class="field"><h2 class="panel-section-title">关联活动</h2><div class="related-list"><div class="empty">暂无关联活动</div></div></section>`}
+    </section>`:`<section class="field"><h2 class="panel-section-title">关联活动</h2><table class="legacy-table"><thead><tr><th>档期时间</th><th>档期类型</th><th>单号</th></tr></thead><tbody><tr><td class="empty" colspan="3">暂无关联活动</td></tr></tbody></table></section>`}
     <p class="editor-error" role="alert">${escapeHtml(editor.error||"")}</p>
     ${group && !editor.isNew && !editor.fixed?`<div class="editor-end">${action("解散分组","dissolve","danger")}</div>`:""}
   </div>`;
@@ -552,7 +743,7 @@ function refreshApp() {
     renderApp(document.querySelector("#pc-preview"),draft,previewState,(topicId,leafId)=>{
       Object.assign(previewState,{topicId,leafId});
       refreshApp();
-    });
+    },"pc");
   } else {
     renderApp(document.querySelector("#app-standalone"),published,liveState,(topicId,leafId)=>{
       Object.assign(liveState,{topicId,leafId});
@@ -651,6 +842,12 @@ function renderPublication() {
 
 function setMode(next) {
   mode=next;
+  const switcher=document.querySelector("#demo-switch");
+  const showingApp=mode==="app";
+  document.body.classList.toggle("app-mode",showingApp);
+  switcher.classList.toggle("app-switch",showingApp);
+  if (showingApp) document.querySelector("#app-switch-slot").append(switcher);
+  else document.querySelector("#pc-switch-anchor").after(switcher);
   document.querySelector("#pc-shell").hidden=mode!=="pc";
   document.querySelector("#app-standalone").hidden=mode!=="app";
   document.querySelector("#mode-pc").setAttribute("aria-pressed",String(mode==="pc"));
@@ -680,7 +877,7 @@ function renderChoices(query="") {
     const where=location?.leafId ? "二级分类" : location?.name || "未关联";
     return `<label class="choice" ${leaf.name.toLowerCase().includes(normalized)?"":'hidden'}>`
       + `<input type="checkbox" aria-label="${attr(leaf.name)}" value="${attr(leaf.id)}"${selectedChoices.includes(leaf.id)?" checked":""}${editor.fixed && editor.children.includes(leaf.id)?" disabled":""}>`
-      + `<span>${escapeHtml(leaf.icon)} ${escapeHtml(leaf.name)}</span><small>${escapeHtml(where)}</small></label>`;
+    + `${topicBadge(leaf.icon,leaf.name,"pc-topic-badge")}<span>${escapeHtml(leaf.name)}</span><small>${escapeHtml(where)}</small></label>`;
   }).join("");
   dialog.querySelector("#choice-list").innerHTML=list || '<p class="note">暂无可选专题</p>';
 }
@@ -732,7 +929,12 @@ document.addEventListener("click",event=>{
   if (command==="publish") renderPublication();
   if (command==="save") saveEditor();
   if (command==="associate") showAssociations();
-  if (command==="icon") openDialog("选择左侧图标",`<div class="icons">${icons.map(([name,icon])=>`<button type="button" data-icon="${attr(icon)}" aria-label="图标 ${name}"><strong>${icon}</strong>${name}</button>`).join("")}</div>`,dialogAction("取消","close"));
+  if (command==="icon") openDialog("选择左侧图标",`<div class="icons">${icons.map(([name,icon])=>`<button type="button" data-icon="${attr(icon)}" aria-label="图标 ${name}">${topicBadge(icon,name,"pc-topic-badge")}${name}</button>`).join("")}</div>`,dialogAction("取消","close"));
+  if (command==="remove-icon") {
+    editor.icon="";
+    editor.error="";
+    refresh();
+  }
   if (command==="dissolve") openDialog("解散分组",`<p>解散「${escapeHtml(editor.name)}」后，三级分类回到原有系统分组或恢复为二级分类，发布后生效。</p>`,dialogAction("取消","close")+dialogAction("确认解散","dissolve",true));
   if (button.dataset.icon) {
     editor.icon=button.dataset.icon;
