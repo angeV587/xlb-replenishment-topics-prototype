@@ -296,7 +296,7 @@ button.drag-handle{touch-action:none;user-select:none;-webkit-touch-callout:none
 .topic-name:enabled,.text-btn{color:var(--pc-link)}
 .topic-name:enabled:hover,.text-btn:hover{text-decoration:underline}
 .topic-name:disabled{opacity:1}
-.topic-note{flex:1;color:#6b7688;font-size:12px;white-space:nowrap}
+.topic-note{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;color:#6b7688;font-size:12px;white-space:nowrap}
 .row-spacer{flex:1}
 .topic-row,.label-row{padding-right:clamp(26px,6.5vw,100px)}
 .switch{border:0;border-radius:18px;background:#c6cbd3;position:relative;width:44px;height:22px;min-width:44px}
@@ -342,6 +342,8 @@ button.drag-handle{touch-action:none;user-select:none;-webkit-touch-callout:none
 .legacy-table th{background:#f6f7f9;font-weight:600}
 .legacy-table .empty{padding:16px;text-align:center;color:var(--muted)}
 .child-field{border-top:1px solid var(--line);padding-top:14px}
+.association-blocked{margin:2px 0 8px;color:var(--muted)}
+.child-field .action:disabled{background:#f5f6f8;color:#8c95a1;border-color:#e5e7ec}
 .editor-end{margin-top:13px}
 .editor-error{min-height:20px;color:#cf3434;margin:4px 0 0;font-size:12px}
 dialog{border:1px solid var(--line);border-radius:7px;padding:0;box-shadow:0 15px 50px #142b4450;width:min(480px,calc(100vw - 28px))}
@@ -351,7 +353,8 @@ dialog::backdrop{background:#23334860}
 .dialog-foot{padding:10px 16px;display:flex;justify-content:flex-end;gap:8px;border-top:1px solid var(--line)}
 .search-topic{width:100%;padding:6px 9px;border:1px solid #dfe4ed;border-radius:4px;margin:0 0 7px}
 .choice{display:flex;align-items:center;gap:8px;min-height:37px;border-bottom:1px solid #eff2f6}
-.choice small{margin-left:auto;color:#656f81}
+.choice small{margin-left:auto;color:#656f81;max-width:54%;text-align:right}
+.choice.is-unavailable>span:not(.pc-topic-badge){color:#656f81}
 .choice input{accent-color:var(--blue)}
 .icons{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
 .icons button{display:grid;gap:3px;place-items:center;background:#f4f7fd;border:1px solid #e1e8f1;border-radius:5px;padding:7px 4px}
@@ -425,9 +428,10 @@ function topicBadge(icon, name, cssClass = 'app-topic-icon') {
 
 function renderApp(host, config, state, onSelect, variant = 'app') {
   const pcPreview = variant === 'pc';
+  const butterCookies = ['黄油曲奇 180g', 'DEMO-001', '180g × 12盒', '58.00', '盒', 'butter', ['必卖', '新品']];
   const productsByLeaf = {
     required: [
-      ['黄油曲奇 180g', 'DEMO-001', '180g × 12盒', '58.00', '盒', 'butter', ['必卖', '新品']],
+      butterCookies,
       ['海盐苏打饼干 120g', 'DEMO-002', '120g × 16盒', '37.50', '盒', 'green', ['必卖', '拆零']]
     ],
     shelf: [
@@ -444,7 +448,8 @@ function renderApp(host, config, state, onSelect, variant = 'app') {
     ],
     event: [
       ['麦芽脆心巧克力 108g', 'DEMO-041', '108g × 16盒', '45.00', '盒', 'cocoa', ['特价', '满赠']],
-      ['酸奶果粒软糖 140g', 'DEMO-042', '140g × 20袋', '36.00', '袋', 'rose', ['特价']]
+      ['酸奶果粒软糖 140g', 'DEMO-042', '140g × 20袋', '36.00', '袋', 'rose', ['特价']],
+      butterCookies
     ],
     new7: [
       ['燕麦牛乳薄脆 120g', 'DEMO-051', '120g × 16盒', '42.00', '盒', 'butter', ['新品']],
@@ -462,10 +467,7 @@ function renderApp(host, config, state, onSelect, variant = 'app') {
       ['原味玉米片 160g', 'DEMO-081', '160g × 15袋', '29.00', '袋', 'butter', ['特价']],
       ['莓果燕麦棒 128g', 'DEMO-082', '128g × 12盒', '39.00', '盒', 'rose', ['特价', '拆零']]
     ],
-    baking: [
-      ['蜂蜜杏仁 120g', 'DEMO-091', '120g × 10袋', '52.00', '袋', 'butter', ['新品']],
-      ['芝麻米香酥 150g', 'DEMO-092', '150g × 12盒', '38.00', '盒', 'green', ['拆零']]
-    ],
+    baking: [],
     brand: [
       ['原味乳酪饼干 150g', 'DEMO-101', '150g × 12盒', '48.00', '盒', 'butter', ['新品']],
       ['焦糖椒盐脆饼 168g', 'DEMO-102', '168g × 14袋', '46.00', '袋', 'cocoa', ['拆零']]
@@ -479,15 +481,14 @@ function renderApp(host, config, state, onSelect, variant = 'app') {
 
   const visibleTopics = config.topics.flatMap(topic => {
     if (topic.enabled === false) return [];
-    const children = (topic.children || []).map(id => visibleLeaves.get(id)).filter(leaf=>leaf && sampleProducts(leaf.id).length);
-    const ownLeaf = visibleLeaves.get(topic.leafId);
+    const childIds = topic.children || [];
+    const children = childIds.map(id => visibleLeaves.get(id)).filter(leaf=>leaf && sampleProducts(leaf.id).length);
+    const ownLeaf = childIds.length ? null : visibleLeaves.get(topic.leafId);
     const directLeaf = ownLeaf && sampleProducts(ownLeaf.id).length ? ownLeaf : null;
     return children.length || directLeaf ? [{topic,children,directLeaf}] : [];
   });
   const selectedTopic = visibleTopics.find(entry => entry.topic.id === state.topicId) || visibleTopics[0];
-  const selectedLeaf = selectedTopic && (
-    selectedTopic.children.find(leaf => leaf.id === state.leafId) || selectedTopic.directLeaf || selectedTopic.children[0]
-  );
+  const selectedLeaf = selectedTopic?.children.find(leaf => leaf.id === state.leafId);
   state.topicId = selectedTopic?.topic.id ?? null;
   state.leafId = selectedLeaf?.id ?? null;
 
@@ -499,14 +500,27 @@ function renderApp(host, config, state, onSelect, variant = 'app') {
         ${topicBadge(leaf.icon, leaf.name)}<span>${escapeHtml(leaf.name)}</span>
       </button>`).join('') : '';
     return `<div class="app-topic-block">
-      <button type="button" class="app-topic${selected ? ' is-active' : ''}" data-app-topic="${topicIndex}" ${isGroup ? `aria-expanded="${selected}"` : `aria-current="${selected}"`}>
+      <button type="button" class="app-topic${selected ? ' is-active' : ''}" data-app-topic="${topicIndex}" ${isGroup ? `aria-expanded="${selected}" ` : ''}aria-current="${selected && !selectedLeaf}">
         ${topicBadge(topic.icon, topic.name)}<span class="app-topic-name">${escapeHtml(topic.name)}</span>${isGroup ? '<span class="app-chevron" aria-hidden="true"></span>' : ''}
       </button>
       ${childRows}
     </div>`;
   }).join('');
 
-  const productRows = selectedLeaf ? sampleProducts(selectedLeaf.id) : [];
+  function combineChildProducts(children) {
+    const previousTopicCodes = new Set();
+    return children.flatMap(leaf => {
+      const products = sampleProducts(leaf.id);
+      const newProducts = products.filter(([, productCode]) => !previousTopicCodes.has(productCode));
+      for (const [, productCode] of products) previousTopicCodes.add(productCode);
+      return newProducts;
+    });
+  }
+
+  const directLeaf = selectedTopic?.directLeaf;
+  const productRows = selectedLeaf || directLeaf
+    ? sampleProducts((selectedLeaf || directLeaf).id)
+    : combineChildProducts(selectedTopic?.children || []);
   const liveTags = config.tags.filter(tag => tag.enabled !== false);
   const limit = Math.max(0, Number(config.maxTags) || 0);
   function renderTag(tag) {
@@ -514,9 +528,10 @@ function renderApp(host, config, state, onSelect, variant = 'app') {
     return `<span class="app-product-tag app-product-tag--${styles[tag.name] || 'neutral'}">${escapeHtml(tag.name)}</span>`;
   }
 
-  const productCards = productRows.length > 0 ? productRows.map(([name, code, size, price, unit, color, labels], index) => {
+  const productCards = productRows.length > 0 ? productRows.map(([name, code, size, price, unit, color, labels]) => {
     const tags = liveTags.filter(tag => labels.includes(tag.name)).slice(0, limit);
-    return `<article class="app-product-card">
+    const largerDemoStock = Number(code.slice(-1)) % 2 === 1;
+    return `<article class="app-product-card" data-product-code="${code}">
       <div class="app-product-main">
         <div class="app-product-image app-color-${color}" aria-hidden="true"><span class="app-product-package"><i></i></span></div>
         <div class="app-product-description">
@@ -530,7 +545,7 @@ function renderApp(host, config, state, onSelect, variant = 'app') {
           </div>
         </div>
       </div>
-      <div class="app-product-inventory"><span>14日均销 <b>${index ? '4' : '6'}${unit}</b></span><span>库存 <b>${index ? '18' : '24'}${unit}</b></span><span>在途数量 <b>0${unit}</b></span><span>可用天数 <b>${index ? '4.5' : '4'}</b></span></div>
+      <div class="app-product-inventory"><span>14日均销 <b>${largerDemoStock ? '6' : '4'}${unit}</b></span><span>库存 <b>${largerDemoStock ? '24' : '18'}${unit}</b></span><span>在途数量 <b>0${unit}</b></span><span>可用天数 <b>${largerDemoStock ? '4' : '4.5'}</b></span></div>
     </article>`;
   }).join('') : '<div class="app-empty-products"><i class="app-icon app-icon--orders" aria-hidden="true"></i><p>暂无商品</p></div>';
 
@@ -555,9 +570,9 @@ function renderApp(host, config, state, onSelect, variant = 'app') {
       </div><i class="app-categories-menu" aria-hidden="true"></i>
     </div>
     <div class="app-body">
-      <nav class="app-topic-list" aria-label="活动专区分类">${topicRows}</nav>
-      <section class="app-products" aria-label="${escapeHtml(selectedLeaf?.name || '商品列表')}">
-        ${selectedLeaf ? `<div class="app-product-sort" aria-hidden="true"><span>销量<i></i></span>${pcPreview ? "<span>价格<i></i></span>" : ""}<span>门店库存<i></i></span><span>上架时间<i></i></span></div>` : ""}
+      <nav class="app-topic-list" aria-label="活动专区专题模块">${topicRows}</nav>
+      <section class="app-products" aria-label="${escapeHtml(selectedLeaf?.name || selectedTopic?.topic.name || '商品列表')}">
+        ${selectedTopic ? `<div class="app-product-sort" aria-hidden="true"><span>销量<i></i></span>${pcPreview ? "<span>价格<i></i></span>" : ""}<span>门店库存<i></i></span><span>上架时间<i></i></span></div>` : ""}
         ${productCards}
       </section>
     </div>
@@ -576,11 +591,9 @@ function renderApp(host, config, state, onSelect, variant = 'app') {
     const button = event.target.closest('button[data-app-topic]');
     if (!button) return;
     const entry = visibleTopics[Number(button.dataset.appTopic)];
-    const child = button.dataset.appLeaf === undefined
-      ? entry.directLeaf || entry.children[0]
-      : entry.children[Number(button.dataset.appLeaf)];
+    const child = button.dataset.appLeaf === undefined ? null : entry.children[Number(button.dataset.appLeaf)];
     state.topicId = entry.topic.id;
-    state.leafId = child.id;
+    state.leafId = child?.id ?? null;
     onSelect(state.topicId, state.leafId);
     if (event.detail === 0) {
       const selectedButton = button.hasAttribute('data-app-leaf') ? '.app-leaf.is-active' : '.app-topic.is-active';
@@ -619,11 +632,12 @@ const makeLeaf = (id,name,icon,home="") => ({id,name,icon,home,enabled:true});
 const makeRoot = leaf => ({id:leaf.id,name:leaf.name,icon:leaf.icon,enabled:leaf.enabled,leafId:leaf.id,children:[]});
 const builtInTopics = new Set(["required","shelf","stack","new","new7","new15","new30","sale","end"]);
 const demoActivities = {
-  baking:[["2026-12-05 至 2026-12-20","DHTJ00000000000001"]],
+  baking:[["2026-11-18 至 2026-11-28","DHTJ00000000000001"]],
   brand:[["2026-12-01 至 2026-12-31","DHTJ00000000000002"],["2026-12-12 至 2026-12-30","DHTJ00000000000003"]],
   gift:[["2026-12-05 至 2026-12-25","DHTJ00000000000004"]],
   event:[["2026-12-08 至 2026-12-28","DHTJ00000000000005"]]
 };
+const activityBlockReason="已关联活动，不能关联三级专题模块";
 const leaves = [
   makeLeaf("required","必卖商品","🔥"),makeLeaf("shelf","端架商品","🏷️","end"),makeLeaf("stack","地堆商品","🧺","end"),
   makeLeaf("gift","礼袋商品","🎁"),makeLeaf("event","活动商品","🎉"),
@@ -679,7 +693,7 @@ const toast = document.querySelector("#demo-toast");
 const getLeaf = id => draft.leaves.find(leaf=>leaf.id===id);
 const getRoot = id => draft.topics.find(topic=>topic.id===id);
 const attr = escapeHtml;
-const action = (label,id,type="light") => `<button type="button" class="action ${type}" data-action="${id}">${label}</button>`;
+const action = (label,id,type="light",disabled=false) => `<button type="button" class="action ${type}" data-action="${id}"${disabled?" disabled":""}>${label}</button>`;
 const iconButton = (text,label,data,disabled=false) => `<button type="button" class="icon-btn" aria-label="${attr(label)}" title="${attr(label)}" ${data}${disabled ? " disabled" : ""}>${text}</button>`;
 const isDirty = () => JSON.stringify(draft) !== JSON.stringify(published);
 const key = type => type==="tags" ? "name" : "id";
@@ -696,7 +710,7 @@ function handle(type,id,name) {
   return editMode ? `<button type="button" class="icon-btn drag-handle" aria-label="移动 ${attr(name)}" aria-keyshortcuts="ArrowUp ArrowDown" title="按住拖动排序" data-sort="${type}" data-id="${attr(id)}">${grip}</button>` : `<span class="icon-btn drag-handle" aria-hidden="true" style="cursor:default;opacity:.65">${grip}</span>`;
 }
 function toggle(type,id,name,enabled) {
-  const subject = { tags: "标签", topics: "专题", children: "三级分类" }[type];
+  const subject = { tags: "标签", topics: "二级专题模块", children: "三级专题模块" }[type];
   return `<button type="button" class="switch" role="switch" aria-label="${attr(name)}${subject}" aria-checked="${enabled}" data-toggle="${type}" data-id="${attr(id)}"${editMode?"":" disabled"}></button>`;
 }
 function renderList() {
@@ -704,7 +718,7 @@ function renderList() {
     return `<div class="topic-row" data-row-sort="topics" data-row-id="${attr(topic.id)}">
       ${handle("topics",topic.id,topic.name)}
       <button type="button" class="topic-name" data-open="${attr(topic.id)}"${editMode?"":" disabled"}>${escapeHtml(topic.name)}</button>
-      ${topic.children.length ? `<span class="topic-note">${topic.children.length} 个三级分类</span>` : '<span class="row-spacer"></span>'}
+      ${topic.children.length ? `<span class="topic-note">${topic.children.length} 个三级专题模块</span>` : '<span class="row-spacer"></span>'}
       ${toggle("topics",topic.id,topic.name,topic.enabled)}
     </div>`;
   }).join("");
@@ -713,7 +727,7 @@ function renderList() {
     ${toggle("tags",tag.name,tag.name,tag.enabled)}
   </div>`).join("");
   return `<div class="panel-title">分类页</div><div class="panel-body">
-    <section id="topic-list" aria-labelledby="topic-heading"><h2 id="topic-heading" class="panel-section-title with-note">专题模块</h2>${topics}</section>
+    <section id="topic-list" aria-labelledby="topic-heading"><h2 id="topic-heading" class="panel-section-title with-note">二级专题模块</h2>${topics}</section>
     <section id="label-panel" aria-labelledby="label-heading"><h2 id="label-heading" class="panel-section-title">商品标签</h2>
       <label class="label-limit">商品根据下方优先级排序，最多展示 <input type="number" min="0" value="${draft.maxTags}" id="label-limit" aria-label="最多展示标签数"${editMode?"":" disabled"}> 个标签</label>
       ${tags}
@@ -721,8 +735,9 @@ function renderList() {
   </div>`;
 }
 function renderEditor() {
-  const title = editor.isNew ? "新增专题" : "编辑专题";
+  const title = `${editor.isNew ? "新增" : "编辑"}${editor.parent ? "三级专题模块" : "二级专题模块"}`;
   const showChildren = !editor.parent && editor.id!=="new";
+  const blocked = hasActivities(editor);
   const activities = (demoActivities[editor.leafId] || []).map(([time,no])=>
     `<tr><td>${escapeHtml(time)}</td><td>专题活动</td><td>${escapeHtml(no)}</td></tr>`).join("");
   const children = editor.children.map(id=>{
@@ -732,7 +747,7 @@ function renderEditor() {
       ${handle("children",id,leaf.name)}
       <span class="leaf-icon">${topicBadge(leaf.icon,leaf.name,"pc-topic-badge")}</span><button type="button" class="topic-name" data-open-leaf="${attr(id)}">${escapeHtml(leaf.name)}</button><span class="row-spacer"></span>
       ${toggle("children",id,leaf.name,editor.childEnabled[id] ?? leaf.enabled)}
-      ${editor.id==="end"?"":`<button type="button" class="text-btn" data-remove-child="${attr(id)}" aria-label="移出 ${attr(leaf.name)}">移出</button>`}
+      ${editor.id==="new"?"":`<button type="button" class="text-btn" data-remove-child="${attr(id)}" aria-label="移出 ${attr(leaf.name)}">移出</button>`}
     </div>`;
   }).join("");
   const editorFields = `<div class="field"><label for="group-name"><span class="required">*</span>专题名称</label><input id="group-name" maxlength="4" required value="${attr(editor.name)}" placeholder="请输入，最多4字"${editor.fixed?" disabled":""}></div>
@@ -743,8 +758,9 @@ function renderEditor() {
   return `<div class="panel-title editor-title">${title}</div><div class="panel-body" id="topic-editor">
     ${editorFields}
     ${editor.fixed?"":`<section class="field"><h2 class="panel-section-title">关联活动</h2><table class="legacy-table"><thead><tr><th>档期时间</th><th>档期类型</th><th>单号</th></tr></thead><tbody>${activities||'<tr><td class="empty" colspan="3">暂无关联活动</td></tr>'}</tbody></table></section>`}
-    ${showChildren?`<section class="field child-field"><div class="field-head"><h2 class="panel-section-title">三级分类 <small class="note">选填</small></h2>${action("关联三级分类","associate")}</div>
-      <div class="related-list" id="related-list">${children||'<div class="empty">暂无三级分类</div>'}</div>
+    ${showChildren?`<section class="field child-field"><div class="field-head"><h2 class="panel-section-title">三级专题模块 <small class="note">选填</small></h2>${action("关联三级专题模块","associate","light",blocked)}</div>
+      ${blocked?`<p class="note association-blocked">${activityBlockReason}</p>`:""}
+      <div class="related-list" id="related-list">${children||'<div class="empty">暂无三级专题模块</div>'}</div>
     </section>`:""}
     <p class="editor-error" role="alert">${escapeHtml(editor.error||"")}</p>
   </div>`;
@@ -792,19 +808,36 @@ function enterLeafEditor(id) {
   refresh({resetScroll:true});
 }
 
-function detachLeaf(id) {
-  draft.topics = draft.topics.filter(topic=>topic.leafId!==id);
-  for (const topic of draft.topics) topic.children=topic.children.filter(child=>child!==id);
+function hasActivities(topic) {
+  return (demoActivities[topic.leafId || topic.id]?.length || 0)>0;
 }
 
 function releaseLeaf(id) {
   const leaf=getLeaf(id);
-  const home=getRoot(leaf.home);
-  if (home) {
-    home.children.push(id);
-    return;
+  if (leaf && !draft.topics.some(topic=>topic.leafId===id)) draft.topics.push(makeRoot(leaf));
+}
+
+function candidateReason(parent,module) {
+  if (!module) return "专题模块不存在";
+  if (module.id===parent.id || module.id===parent.leafId) return "当前二级专题模块";
+  if (module.home==="new" && parent.id!=="new") return "新品上市系统子项";
+  const currentRoot=draft.topics.find(topic=>topic.leafId===module.id || topic.id===module.id);
+  if (currentRoot?.children.length) return "已配置三级专题模块";
+  if (!getLeaf(module.id)) return "系统二级专题模块";
+  const otherParent=draft.topics.find(topic=>topic.id!==parent.id && topic.children.includes(module.id));
+  return otherParent?`已关联至「${otherParent.name}」` : "";
+}
+
+function validateTopicLinks(parent,children) {
+  if (!children.length) return "";
+  if (hasActivities(parent)) return activityBlockReason;
+  if (new Set(children).size!==children.length) return "三级专题模块重复";
+  for (const id of children) {
+    const leaf=getLeaf(id);
+    const reason=candidateReason(parent,leaf);
+    if (reason) return leaf ? `「${leaf.name}」${reason}` : reason;
   }
-  draft.topics.push(makeRoot(leaf));
+  return "";
 }
 
 function saveEditor() {
@@ -812,7 +845,8 @@ function saveEditor() {
   let error="";
   if (!name) error="请输入专题名称";
   else if (!editor.icon) error="请选择左侧图标";
-  else if (draft.topics.some(topic=>topic.id!==editor.id && topic.name===name) || draft.leaves.some(leaf=>leaf.id!==editor.leafId && leaf.name===name)) error="已存在同名专题，请修改名称";
+  else if (draft.topics.some(topic=>topic.id!==editor.id && topic.name===name) || draft.leaves.some(leaf=>leaf.id!==editor.leafId && leaf.name===name)) error="已存在同名专题模块，请修改名称";
+  else if (!editor.parent) error=validateTopicLinks(editor,editor.children);
   if (error) {
     editor.error=error;
     panel.querySelector(".editor-error").textContent=error;
@@ -829,17 +863,14 @@ function saveEditor() {
   if (leaf) Object.assign(leaf,{name,icon:editor.icon});
   if (root) Object.assign(root,{name,icon:editor.icon});
   if (root && !editor.parent && editor.id!=="new") {
-    const released=root.children.filter(id=>!editor.children.includes(id));
-    root.children=[];
+    const selected=new Set(editor.children);
+    const released=root.children.filter(id=>!selected.has(id));
+    draft.topics=draft.topics.filter(topic=>!selected.has(topic.leafId));
     for (const id of editor.children) {
-      detachLeaf(id);
       if (Object.hasOwn(editor.childEnabled,id)) getLeaf(id).enabled=editor.childEnabled[id];
     }
     root.children=[...editor.children];
-    for (const id of released) {
-      const belongsHere=getLeaf(id).home===root.id;
-      if (!belongsHere) releaseLeaf(id);
-    }
+    for (const id of released) releaseLeaf(id);
   }
   editor=editor.parent||null;
   tell("已保存，发布后在 APP 生效");
@@ -847,6 +878,13 @@ function saveEditor() {
 }
 
 function renderPublication() {
+  for (const topic of draft.topics) {
+    const error=validateTopicLinks(topic,topic.children);
+    if (error) {
+      tell(`「${topic.name}」${error}`);
+      return;
+    }
+  }
   published=copy(draft);
   try {localStorage.setItem(storageKey,JSON.stringify(published))} catch {}
   editMode=false;
@@ -877,25 +915,44 @@ function openDialog(title,body,footer) {
 const dialogAction = (name,target,primary=false)=>`<button type="button" class="action ${primary?"primary":""}" data-dialog="${target}">${name}</button>`;
 
 function showAssociations() {
+  if (hasActivities(editor)) {
+    tell(activityBlockReason);
+    return;
+  }
   selectedChoices=[...editor.children];
-  openDialog("关联三级分类",'<input type="search" class="search-topic" aria-label="搜索专题名称" placeholder="搜索专题名称"><div id="choice-list"></div>',
+  openDialog("关联三级专题模块",'<input type="search" class="search-topic" aria-label="搜索专题模块名称" placeholder="搜索专题模块名称"><div id="choice-list"></div>',
     dialogAction("取消","close")+dialogAction("确定","confirm",true));
   renderChoices();
 }
 
+function candidateInventory() {
+  const modules=new Map();
+  for (const topic of draft.topics) {
+    const own=getLeaf(topic.leafId) || topic;
+    modules.set(own.id,own);
+    for (const id of topic.children) {
+      const leaf=getLeaf(id);
+      if (leaf) modules.set(id,leaf);
+    }
+  }
+  for (const leaf of draft.leaves) {
+    if (!modules.has(leaf.id)) modules.set(leaf.id,leaf);
+  }
+  return [...modules.values()];
+}
+
 function renderChoices(query="") {
   const normalized=query.trim().toLowerCase();
-  const available=draft.leaves.filter(leaf=>
-    leaf.id!==editor.leafId && leaf.home!=="new" && !getRoot(leaf.id)?.children.length
-    && (editor.id!=="end" || leaf.home==="end"));
-  const list=available.map(leaf=>{
-    const location=draft.topics.find(topic=>topic.leafId===leaf.id || topic.children.includes(leaf.id));
-    const where=location?.leafId ? "二级分类" : location?.name || "未关联";
-    return `<label class="choice" ${leaf.name.toLowerCase().includes(normalized)?"":'hidden'}>`
-      + `<input type="checkbox" aria-label="${attr(leaf.name)}" value="${attr(leaf.id)}"${selectedChoices.includes(leaf.id)?" checked":""}${editor.id==="end" && editor.children.includes(leaf.id)?" disabled":""}>`
-    + `${topicBadge(leaf.icon,leaf.name,"pc-topic-badge")}<span>${escapeHtml(leaf.name)}</span><small>${escapeHtml(where)}</small></label>`;
+  const list=candidateInventory().filter(module=>module.name.toLowerCase().includes(normalized)).map((module,index)=>{
+    const reason=candidateReason(editor,module);
+    const checked=selectedChoices.includes(module.id);
+    const unavailable=reason && !checked;
+    const description=reason || (editor.children.includes(module.id)?"当前关联" : "二级专题模块");
+    return `<label class="choice${unavailable?" is-unavailable":""}">`
+      + `<input type="checkbox" aria-label="${attr(module.name)}" aria-describedby="choice-note-${index}" value="${attr(module.id)}"${checked?" checked":""}${unavailable?" disabled":""}>`
+      + `${topicBadge(module.icon,module.name,"pc-topic-badge")}<span>${escapeHtml(module.name)}</span><small id="choice-note-${index}">${escapeHtml(description)}</small></label>`;
   }).join("");
-  dialog.querySelector("#choice-list").innerHTML=list || '<p class="note">暂无可选专题</p>';
+  dialog.querySelector("#choice-list").innerHTML=list || '<p class="note">暂无匹配的专题模块</p>';
 }
 
 function itemsFor(type) {
@@ -987,8 +1044,12 @@ document.addEventListener("input",event=>{
 dialog.addEventListener("change",event=>{
   const input=event.target;
   if (input.type!=="checkbox") return;
-  if (input.checked) selectedChoices.push(input.value);
-  else selectedChoices=selectedChoices.filter(id=>id!==input.value);
+  if (!input.checked) {
+    selectedChoices=selectedChoices.filter(id=>id!==input.value);
+    return;
+  }
+  if (candidateReason(editor,getLeaf(input.value))) input.checked=false;
+  else if (!selectedChoices.includes(input.value)) selectedChoices.push(input.value);
 });
 panel.addEventListener("keydown",event=>{
   const handle=event.target.closest("button.drag-handle");
