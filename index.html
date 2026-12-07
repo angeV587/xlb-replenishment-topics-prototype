@@ -473,7 +473,7 @@ function renderApp(host, config, state, onSelect, variant = 'app') {
     ],
     baking: [],
     brand: [
-      ['原味乳酪饼干 150g', 'DEMO-101', '150g × 12盒', '48.00', '盒', 'butter', ['新品']],
+      ['原味乳酪饼干 150g', 'DEMO-101', '150g × 12盒', '48.00', '盒', 'butter', ['新品','必卖']],
       ['焦糖椒盐脆饼 168g', 'DEMO-102', '168g × 14袋', '46.00', '袋', 'cocoa', ['拆零']]
     ]
   };
@@ -486,6 +486,7 @@ function renderApp(host, config, state, onSelect, variant = 'app') {
       if (!storeProducts.has(product[1])) storeProducts.set(product[1],product);
     }
   }
+  const storeProductList = [...storeProducts.values()];
   const demoNewDays = {
     'DEMO-001': 5, 'DEMO-011': 11, 'DEMO-022': 20, 'DEMO-031': 12, 'DEMO-051': 3, 'DEMO-052': 6,
     'DEMO-061': 9, 'DEMO-062': 15, 'DEMO-071': 18, 'DEMO-072': 29, 'DEMO-101': 24
@@ -503,10 +504,10 @@ function renderApp(host, config, state, onSelect, variant = 'app') {
     return Object.hasOwn(productsByLeaf, leafId) ? productsByLeaf[leafId] : [];
   }
 
-  function sampleTagProducts(tagId) {
+  function sampleTagProducts(tagId,candidates) {
     const window = newWindows[tagId];
     const manualSet = demoTagMatches[tagId];
-    return [...storeProducts.values()].filter(([,code,,,,,labels]) => {
+    return candidates.filter(([,code,,,,,labels]) => {
       if (window) {
         const days=demoNewDays[code];
         return days > window[0] && days <= window[1];
@@ -518,22 +519,25 @@ function renderApp(host, config, state, onSelect, variant = 'app') {
 
   const visibleTopics = config.topics.flatMap(topic => {
     if (topic.enabled === false) return [];
+    const ownLeaf = visibleLeaves.get(topic.leafId);
+    const ownProducts = ownLeaf ? sampleProducts(ownLeaf.id) : [];
+    const activityScoped = hasActivities(topic);
+    const tagScope = activityScoped ? ownProducts : storeProductList;
     const entryMap = new Map();
-    for (const id of topic.children || []) {
+    for (const id of activityScoped ? [] : (topic.children || [])) {
       const leaf=visibleLeaves.get(id);
       entryMap.set(`topic:${id}`,leaf && {id,kind:'topic',name:leaf.name,products:sampleProducts(id)});
     }
     for (const id of topic.tagIds || []) {
       const name=tagNames.get(id);
-      entryMap.set(`tag:${id}`,name && {id,kind:'tag',name,products:sampleTagProducts(id)});
+      entryMap.set(`tag:${id}`,name && {id,kind:'tag',name,products:sampleTagProducts(id,tagScope)});
     }
     const keys = new Set([...(topic.entryOrder || []),...entryMap.keys()]);
     const entries = [...keys].flatMap(key=>{
       const entry=entryMap.get(key);
       return entry?.products.length ? [{key,...entry}] : [];
     });
-    const ownLeaf = entryMap.size ? null : visibleLeaves.get(topic.leafId);
-    const directProducts = ownLeaf ? sampleProducts(ownLeaf.id) : [];
+    const directProducts = activityScoped || !entryMap.size ? ownProducts : [];
     return entries.length || directProducts.length ? [{topic,entries,directProducts}] : [];
   });
   const selectedTopic = visibleTopics.find(entry => entry.topic.id === state.topicId) || visibleTopics[0];
@@ -565,9 +569,10 @@ function renderApp(host, config, state, onSelect, variant = 'app') {
     });
   }
 
-  const productRows = selectedEntry?.products || (selectedTopic?.entries.length
-    ? combineEntryProducts(selectedTopic.entries)
-    : selectedTopic?.directProducts || []);
+  const directProducts = selectedTopic?.directProducts || [];
+  const productRows = selectedEntry?.products ?? (directProducts.length
+    ? directProducts
+    : combineEntryProducts(selectedTopic?.entries || []));
   const liveTags = config.tags.filter(tag => tag.enabled !== false);
   const limit = Math.max(0, Number(config.maxTags) || 0);
   function renderTag(tag) {
@@ -701,7 +706,6 @@ const demoActivities = {
   event:[["2026-12-08 至 2026-12-28","DHTJ00000000000005"]]
 };
 const activityBlockReason="已关联活动，不能关联三级专题模块";
-const tagActivityBlockReason="已关联活动，不能关联标签";
 const leaves = [
   makeLeaf("required","必卖商品","🔥"),makeLeaf("shelf","端架商品","🏷️","end"),makeLeaf("stack","地堆商品","🧺","end"),
   makeLeaf("gift","礼袋商品","🎁"),makeLeaf("event","活动商品","🎉"),
@@ -846,9 +850,8 @@ function renderEditor() {
   return `<div class="panel-title editor-title">${title}</div><div class="panel-body" id="topic-editor">
     ${editorFields}
     ${editor.fixed?"":`<section class="field"><h2 class="panel-section-title">关联活动</h2><table class="legacy-table"><thead><tr><th>档期时间</th><th>档期类型</th><th>单号</th></tr></thead><tbody>${activities||'<tr><td class="empty" colspan="3">暂无关联活动</td></tr>'}</tbody></table></section>`}
-    ${!editor.parent?`<section class="field child-field"><div class="field-head"><h2 class="panel-section-title">下级入口 <small class="note">选填</small></h2><div class="association-actions">${canLinkTopics?action("关联三级专题模块","associate","light",blocked):""}${action("关联标签","associate-tags","light",blocked)}</div></div>
+    ${!editor.parent?`<section class="field child-field"><div class="field-head"><h2 class="panel-section-title">下级入口 <small class="note">选填</small></h2><div class="association-actions">${canLinkTopics?action("关联三级专题模块","associate","light",blocked):""}${action("关联标签","associate-tags")}</div></div>
       ${blocked&&canLinkTopics?`<p class="note association-blocked">${activityBlockReason}</p>`:""}
-      ${blocked?`<p class="note association-blocked">${tagActivityBlockReason}</p>`:""}
       <div class="related-list" id="related-list">${entries||'<div class="empty">暂无关联的三级专题模块或标签</div>'}</div>
     </section>`:""}
     <p class="editor-error" role="alert">${escapeHtml(editor.error||"")}</p>
@@ -923,7 +926,6 @@ function tagCandidateReason(parent,id) {
 }
 
 function validateTopicLinks(parent,children,tagIds=[]) {
-  if (tagIds.length && hasActivities(parent)) return tagActivityBlockReason;
   if (new Set(tagIds).size!==tagIds.length || tagIds.some(id=>!associationTags.has(id))) return "关联标签配置有误";
   const conflictingTag=tagIds.find(id=>tagCandidateReason(parent,id));
   if (conflictingTag) return `「${associationTags.get(conflictingTag).name}」${tagCandidateReason(parent,conflictingTag)}`;
@@ -1059,10 +1061,6 @@ function renderChoices(query="") {
 }
 
 function showTagAssociations() {
-  if (hasActivities(editor)) {
-    tell(tagActivityBlockReason);
-    return;
-  }
   selectedTagChoices=[...editor.tagIds];
   openDialog("关联标签",'<input type="search" class="search-tag" aria-label="搜索标签名称" placeholder="搜索标签名称"><div id="tag-choice-list"></div>',
     dialogAction("取消","close")+dialogAction("确定","confirm-tags",true));
