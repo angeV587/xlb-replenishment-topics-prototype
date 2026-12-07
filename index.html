@@ -492,12 +492,7 @@ function renderApp(host, config, state, onSelect, variant = 'app') {
     'DEMO-061': 9, 'DEMO-062': 15, 'DEMO-071': 18, 'DEMO-072': 29, 'DEMO-101': 24
   };
   const newWindows = {new7:[0,7],new15:[7,15],new30:[15,30]};
-  const demoTagMatches = {
-    ingredient: new Set(['DEMO-012','DEMO-041']),
-    variant: new Set(['DEMO-031','DEMO-102']),
-    shortage: new Set(['DEMO-022','DEMO-042']),
-    overdue: new Set(['DEMO-021','DEMO-081'])
-  };
+  const demoOverdue = new Set(['DEMO-021','DEMO-081']);
   const existingTags = {new:'新品',must:'必卖',split:'拆零',sale:'特价',gift:'满赠'};
 
   function sampleProducts(leafId) {
@@ -506,13 +501,12 @@ function renderApp(host, config, state, onSelect, variant = 'app') {
 
   function sampleTagProducts(tagId,candidates) {
     const window = newWindows[tagId];
-    const manualSet = demoTagMatches[tagId];
     return candidates.filter(([,code,,,,,labels]) => {
       if (window) {
         const days=demoNewDays[code];
         return days > window[0] && days <= window[1];
       }
-      if (manualSet) return manualSet.has(code);
+      if (tagId==='overdue') return demoOverdue.has(code);
       return labels.includes(existingTags[tagId]);
     });
   }
@@ -687,11 +681,8 @@ const associationTagCatalog = [
   {id:"new30",name:"30天新品",parentId:"new"},
   {id:"must",name:"必卖"},
   {id:"split",name:"拆零"},
-  {id:"ingredient",name:"成分"},
-  {id:"variant",name:"多规格"},
   {id:"sale",name:"特价"},
   {id:"gift",name:"满赠"},
-  {id:"shortage",name:"缺货订购"},
   {id:"overdue",name:"超期未订"}
 ];
 const associationTags = new Map(associationTagCatalog.map(tag=>[tag.id,tag]));
@@ -742,7 +733,7 @@ for (const root of published.topics) {
     published.leaves.push(leaf);
     root.leafId=leaf.id;
   }
-  root.tagIds=Array.isArray(root.tagIds)?root.tagIds:[];
+  root.tagIds=Array.isArray(root.tagIds)?root.tagIds.filter(id=>associationTags.has(id)):[];
   root.entryOrder=mergeEntryOrder(Array.isArray(root.entryOrder)?root.entryOrder:[],root.children,root.tagIds);
 }
 for (const existing of legacyTopics) {
