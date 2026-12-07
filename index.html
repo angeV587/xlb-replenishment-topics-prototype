@@ -785,20 +785,29 @@ function handle(type,id,name) {
   return editMode ? `<button type="button" class="icon-btn drag-handle" aria-label="移动 ${attr(name)}" aria-keyshortcuts="ArrowUp ArrowDown" title="按住拖动排序" data-sort="${type}" data-id="${attr(id)}">${grip}</button>` : `<span class="icon-btn drag-handle" aria-hidden="true" style="cursor:default;opacity:.65">${grip}</span>`;
 }
 function toggle(type,id,name,enabled) {
-  const subject = { tags: "标签", topics: "二级专题模块", children: "三级专题模块" }[type];
+  const subject = type==="children" && isBuiltInNewTag(editor,id)
+    ? "标签"
+    : { tags: "标签", topics: "二级专题模块", children: "三级专题模块" }[type];
   return `<button type="button" class="switch" role="switch" aria-label="${attr(name)}${subject}" aria-checked="${enabled}" data-toggle="${type}" data-id="${attr(id)}"${editMode?"":" disabled"}></button>`;
 }
+function isBuiltInNewTag(topic,id) {
+  return topic.id==="new" && systemNewChildren.includes(id);
+}
+
 function renderList() {
   const topics = draft.topics.map(topic=>{
+    const builtInTagCount=topic.children.filter(id=>isBuiltInNewTag(topic,id)).length;
+    const moduleCount=topic.children.length-builtInTagCount;
+    const tagCount=topic.tagIds.length+builtInTagCount;
     const counts = [
-      topic.children.length ? `${topic.children.length} 个三级专题模块` : "",
-      topic.tagIds.length ? `${topic.tagIds.length} 个标签` : ""
+      moduleCount ? `${moduleCount} 个三级专题模块` : "",
+      tagCount ? `${tagCount} 个标签` : ""
     ].filter(Boolean);
     return `<div class="topic-row" data-row-sort="topics" data-row-id="${attr(topic.id)}">
       ${handle("topics",topic.id,topic.name)}
       <div class="topic-row-info">
         <button type="button" class="topic-name" data-open="${attr(topic.id)}"${editMode?"":" disabled"}>${escapeHtml(topic.name)}</button>
-        ${counts.length ? `<span class="topic-note">${counts.map(count=>`<span>${count}</span>`).join("")}</span>` : ""}
+        ${counts.length ? `<span class="topic-note">${counts.map(count=>`<span>${count}</span>`).join(" ")}</span>` : ""}
       </div>
       ${toggle("topics",topic.id,topic.name,topic.enabled)}
     </div>`;
@@ -817,12 +826,16 @@ function renderList() {
 }
 function renderRelatedEntry(entry) {
   const [kind,id]=entry.split(":");
-  if (kind==="tag") {
+  const builtInTag=kind==="topic" && isBuiltInNewTag(editor,id);
+  if (kind==="tag" || builtInTag) {
     const tag=associationTags.get(id);
     if (!tag) return "";
-    return `<div class="related-row" data-row-sort="entries" data-row-id="${attr(entry)}" data-tag-id="${attr(id)}">
+    const tagControl=builtInTag
+      ? toggle("children",id,tag.name,editor.childEnabled[id] ?? getLeaf(id).enabled)
+      : `<button type="button" class="text-btn" data-remove-tag="${attr(id)}" aria-label="移出标签 ${attr(tag.name)}">移出</button>`;
+    return `<div class="related-row" data-row-sort="entries" data-row-id="${attr(entry)}" data-tag-id="${attr(id)}"${builtInTag?` data-child-id="${attr(id)}"`:""}>
       ${handle("entries",entry,tag.name)}<span>${escapeHtml(tag.name)}</span><span class="related-entry-type">标签</span><span class="row-spacer"></span>
-      <button type="button" class="text-btn" data-remove-tag="${attr(id)}" aria-label="移出标签 ${attr(tag.name)}">移出</button>
+      ${tagControl}
     </div>`;
   }
   const leaf=getLeaf(id);
@@ -922,7 +935,7 @@ function candidateReason(parent,module) {
 }
 
 function tagCandidateReason(parent,id) {
-  return parent.id==="new" && systemNewChildren.includes(id) ? "已有同名系统入口" : "";
+  return isBuiltInNewTag(parent,id) ? "已有同名系统入口" : "";
 }
 
 function validateTopicLinks(parent,children,tagIds=[]) {
