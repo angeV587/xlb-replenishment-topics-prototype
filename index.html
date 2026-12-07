@@ -294,7 +294,10 @@ button.drag-handle{touch-action:none;user-select:none;-webkit-touch-callout:none
 .topic-name:enabled,.text-btn{color:var(--pc-link)}
 .topic-name:enabled:hover,.text-btn:hover{text-decoration:underline}
 .topic-name:disabled{opacity:1}
-.topic-note{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;color:#6b7688;font-size:12px;white-space:nowrap}
+.topic-row-info{display:flex;flex:1;min-width:0;align-items:baseline;flex-wrap:wrap;gap:0 8px;padding:3px 0}
+.topic-row-info .topic-name{white-space:nowrap}
+.topic-note{display:flex;max-width:100%;flex-wrap:wrap;gap:0 8px;color:#6b7688;font-size:12px;line-height:17px}
+.topic-note span{white-space:nowrap}
 .row-spacer{flex:1}
 .topic-row,.label-row{padding-right:clamp(26px,6.5vw,100px)}
 .switch{border:0;border-radius:18px;background:#c6cbd3;position:relative;width:44px;height:22px;min-width:44px}
@@ -783,10 +786,16 @@ function toggle(type,id,name,enabled) {
 }
 function renderList() {
   const topics = draft.topics.map(topic=>{
+    const counts = [
+      topic.children.length ? `${topic.children.length} 个三级专题模块` : "",
+      topic.tagIds.length ? `${topic.tagIds.length} 个标签` : ""
+    ].filter(Boolean);
     return `<div class="topic-row" data-row-sort="topics" data-row-id="${attr(topic.id)}">
       ${handle("topics",topic.id,topic.name)}
-      <button type="button" class="topic-name" data-open="${attr(topic.id)}"${editMode?"":" disabled"}>${escapeHtml(topic.name)}</button>
-      ${topic.children.length ? `<span class="topic-note">${topic.children.length} 个三级专题模块</span>` : '<span class="row-spacer"></span>'}
+      <div class="topic-row-info">
+        <button type="button" class="topic-name" data-open="${attr(topic.id)}"${editMode?"":" disabled"}>${escapeHtml(topic.name)}</button>
+        ${counts.length ? `<span class="topic-note">${counts.map(count=>`<span>${count}</span>`).join("")}</span>` : ""}
+      </div>
       ${toggle("topics",topic.id,topic.name,topic.enabled)}
     </div>`;
   }).join("");
