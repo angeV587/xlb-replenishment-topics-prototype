@@ -517,6 +517,7 @@ function renderApp(host, config, state, onSelect, variant = 'app') {
     const ownProducts = ownLeaf ? sampleProducts(ownLeaf.id) : [];
     const activityScoped = hasActivities(topic);
     const tagScope = activityScoped ? ownProducts : storeProductList;
+    const disabledTags = new Set(topic.disabledTagIds || []);
     const entryMap = new Map();
     for (const id of activityScoped ? [] : (topic.children || [])) {
       const leaf=visibleLeaves.get(id);
@@ -524,7 +525,8 @@ function renderApp(host, config, state, onSelect, variant = 'app') {
     }
     for (const id of topic.tagIds || []) {
       const name=tagNames.get(id);
-      entryMap.set(`tag:${id}`,name && {id,kind:'tag',name,products:sampleTagProducts(id,tagScope)});
+      const entry = name && !disabledTags.has(id) ? {id,kind:'tag',name,products:sampleTagProducts(id,tagScope)} : null;
+      entryMap.set(`tag:${id}`,entry);
     }
     const keys = new Set([...(topic.entryOrder || []),...entryMap.keys()]);
     const entries = [...keys].flatMap(key=>{
@@ -687,7 +689,7 @@ const associationTagCatalog = [
 ];
 const associationTags = new Map(associationTagCatalog.map(tag=>[tag.id,tag]));
 const makeLeaf = (id,name,icon,home="") => ({id,name,icon,home,enabled:true});
-const makeRoot = leaf => ({id:leaf.id,name:leaf.name,icon:leaf.icon,enabled:leaf.enabled,leafId:leaf.id,children:[],tagIds:[],entryOrder:[]});
+const makeRoot = leaf => ({id:leaf.id,name:leaf.name,icon:leaf.icon,enabled:leaf.enabled,leafId:leaf.id,children:[],tagIds:[],disabledTagIds:[],entryOrder:[]});
 const systemNewChildren=["new7","new15","new30"];
 const builtInTopics = new Set(["required","shelf","stack","new","new7","new15","new30","sale","end"]);
 const demoActivities = {
@@ -734,6 +736,8 @@ for (const root of published.topics) {
     root.leafId=leaf.id;
   }
   root.tagIds=Array.isArray(root.tagIds)?root.tagIds.filter(id=>associationTags.has(id)):[];
+  const disabledTagIds=Array.isArray(root.disabledTagIds)?root.disabledTagIds:[];
+  root.disabledTagIds=root.tagIds.filter(id=>disabledTagIds.includes(id));
   root.entryOrder=mergeEntryOrder(Array.isArray(root.entryOrder)?root.entryOrder:[],root.children,root.tagIds);
 }
 for (const existing of legacyTopics) {
@@ -778,8 +782,8 @@ function handle(type,id,name) {
 function toggle(type,id,name,enabled) {
   const subject = type==="children" && isBuiltInNewTag(editor,id)
     ? "标签"
-    : { tags: "标签", topics: "二级专题模块", children: "三级专题模块" }[type];
-  return `<button type="button" class="switch" role="switch" aria-label="${attr(name)}${subject}" aria-checked="${enabled}" data-toggle="${type}" data-id="${attr(id)}"${editMode?"":" disabled"}></button>`;
+    : { tags: "标签", topics: "二级专题模块", children: "三级专题模块", "associated-tag": "标签入口" }[type];
+  return `<button type="button" class="switch" role="switch" aria-label="${attr(name)}${subject}" aria-checked="${enabled}" data-toggle="${type}" data-id="${attr(id)}"${type==="associated-tag"?' title="仅控制当前二级专题模块的标签入口"':""}${editMode?"":" disabled"}></button>`;
 }
 function isBuiltInNewTag(topic,id) {
   return topic.id==="new" && systemNewChildren.includes(id);
@@ -823,7 +827,8 @@ function renderRelatedEntry(entry) {
     if (!tag) return "";
     const tagControl=builtInTag
       ? toggle("children",id,tag.name,editor.childEnabled[id] ?? getLeaf(id).enabled)
-      : `<button type="button" class="text-btn" data-remove-tag="${attr(id)}" aria-label="移出标签 ${attr(tag.name)}">移出</button>`;
+      : toggle("associated-tag",id,tag.name,!editor.disabledTagIds.includes(id))
+        + `<button type="button" class="text-btn" data-remove-tag="${attr(id)}" aria-label="移出标签 ${attr(tag.name)}">移出</button>`;
     return `<div class="related-row" data-row-sort="entries" data-row-id="${attr(entry)}" data-tag-id="${attr(id)}"${builtInTag?` data-child-id="${attr(id)}"`:""}>
       ${handle("entries",entry,tag.name)}<span>${escapeHtml(tag.name)}</span><span class="related-entry-type">标签</span><span class="row-spacer"></span>
       ${tagControl}
@@ -892,7 +897,7 @@ function refreshApp() {
 
 function enterEditor(id) {
   const topic = getRoot(id);
-  editor = topic ? {...copy(topic),fixed:builtInTopics.has(id),isNew:false} : {isNew:true,name:"",icon:"",children:[],tagIds:[],entryOrder:[]};
+  editor = topic ? {...copy(topic),fixed:builtInTopics.has(id),isNew:false} : {isNew:true,name:"",icon:"",children:[],tagIds:[],disabledTagIds:[],entryOrder:[]};
   editor.childEnabled={};
   refresh({resetScroll:true});
 }
@@ -978,6 +983,7 @@ function saveEditor() {
     }
     root.children=children;
     root.tagIds=entryOrder.filter(entry=>entry.startsWith("tag:")).map(entry=>entry.slice(4));
+    root.disabledTagIds=editor.disabledTagIds.filter(id=>root.tagIds.includes(id));
     root.entryOrder=entryOrder;
     for (const id of released) releaseLeaf(id);
   }
@@ -1084,6 +1090,7 @@ function renderTagChoices(query="") {
 
 function updateEditorEntries(field,ids) {
   editor[field]=ids;
+  if (field==="tagIds") editor.disabledTagIds=editor.disabledTagIds.filter(id=>ids.includes(id));
   editor.entryOrder=mergeEntryOrder(editor.entryOrder,editor.children,editor.tagIds);
   editor.error="";
 }
@@ -1116,6 +1123,10 @@ document.addEventListener("click",event=>{
   if (openLeaf) enterLeafEditor(openLeaf);
   if (toggleType==="children") {
     editor.childEnabled[id]=!(editor.childEnabled[id] ?? getLeaf(id).enabled);
+    refresh();
+  } else if (toggleType==="associated-tag") {
+    const disabled=editor.disabledTagIds;
+    editor.disabledTagIds=disabled.includes(id)?disabled.filter(tag=>tag!==id):[...disabled,id];
     refresh();
   } else if (toggleType) {
     const item=itemsFor(toggleType).find(row=>row[key(toggleType)]===id);
